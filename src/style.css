@@ -1,0 +1,91 @@
+
+.main-background {
+    -fx-background-color: beige;
+}
+
+.logo-title {
+    -fx-text-fill: blueviolet;
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+}
+
+.subtitle {
+    -fx-text-fill: rosybrown;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.main-heading {
+    -fx-text-fill: white;
+    -fx-font-size: 50px;
+    -fx-font-weight: bold;
+}
+
+.description {
+    -fx-text-fill: #C2CBD8;
+    -fx-font-size: 15px;
+}
+
+.login-button {
+    -fx-background-color: blue;
+    -fx-text-fill: #101B2D;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-padding: 13px 30px;
+    -fx-background-radius: 7px;
+    -fx-cursor: hand;
+}
+
+.login-button:hover {
+    -fx-background-color: blueviolet;
+}
+
+.register-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-border-color: #F0B84B;
+    -fx-border-width: 1.5px;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 12px 25px;
+    -fx-border-radius: 7px;
+    -fx-background-radius: 7px;
+    -fx-cursor: hand;
+}
+
+.register-button:hover {
+    -fx-background-color: #26364D;
+}
+
+.right-panel {
+    -fx-background-color: #1B2B42;
+    -fx-background-radius: 18px;
+}
+
+.finance-icon {
+    -fx-text-fill: #F0B84B;
+    -fx-font-size: 75px;
+    -fx-font-weight: bold;
+}
+
+.panel-title {
+    -fx-text-fill: white;
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+}
+
+.panel-description {
+    -fx-text-fill: #C2CBD8;
+    -fx-font-size: 14px;
+}
+
+.feature-text {
+    -fx-text-fill: #E6EAF0;
+    -fx-font-size: 14px;
+}
+
+.footer {
+    -fx-text-fill: #8290A3;
+    -fx-font-size: 11px;
+}
+
