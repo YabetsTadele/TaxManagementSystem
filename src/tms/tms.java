@@ -37,29 +37,31 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import static tms.DBConnection.getConnection;
+import javafx.stage.FileChooser;
 
 public class tms extends Application {
+
 private void createOwnerAccount() {
 
     Dialog<ButtonType> dialog = new Dialog<>();
-    dialog.setTitle("Create System Owner");
-    dialog.setHeaderText("Create the private owner account");
+    dialog.setTitle("Create System Admin");
+    dialog.setHeaderText("Create the private administrator account");
 
     ButtonType createButton =
-        new ButtonType("CREATE OWNER", ButtonBar.ButtonData.OK_DONE);
+        new ButtonType("CREATE ADMIN", ButtonBar.ButtonData.OK_DONE);
 
     dialog.getDialogPane().getButtonTypes().addAll(
         createButton, ButtonType.CANCEL
     );
 
-    TextField fullName = new TextField("System Owner");
+    TextField fullName = new TextField("System Admin");
     TextField email = new TextField();
-    TextField username = new TextField("systemowner");
+    TextField username = new TextField("systemadmin");
     PasswordField password = new PasswordField();
 
-    fullName.setPromptText("Owner full name");
-    email.setPromptText("Owner email");
-    username.setPromptText("Owner username");
+    fullName.setPromptText("Admin full name");
+    email.setPromptText("Admin email");
+    username.setPromptText("Admin username");
     password.setPromptText("Create a strong password");
 
     GridPane grid = new GridPane();
@@ -88,20 +90,20 @@ private void createOwnerAccount() {
         }
 
         String name = fullName.getText().trim();
-        String ownerEmail = email.getText().trim();
-        String ownerUsername = username.getText().trim();
-        String ownerPassword = password.getText();
+        String adminEmail = email.getText().trim();
+        String adminUsername = username.getText().trim();
+        String adminPassword = password.getText();
 
-        if (name.isEmpty() || ownerEmail.isEmpty()
-                || ownerUsername.isEmpty()
-                || ownerPassword.isEmpty()) {
+        if (name.isEmpty() || adminEmail.isEmpty()
+                || adminUsername.isEmpty()
+                || adminPassword.isEmpty()) {
 
             showMessage("Missing Information",
                 "Please complete all fields.");
             return;
         }
 
-        if (ownerPassword.length() < 12) {
+        if (adminPassword.length() < 12) {
             showMessage("Weak Password",
                 "Use a password with at least 12 characters.");
             return;
@@ -122,8 +124,8 @@ private void createOwnerAccount() {
             try (PreparedStatement check =
                 con.prepareStatement(checkSQL)) {
 
-                check.setString(1, ownerUsername);
-                check.setString(2, ownerEmail);
+                check.setString(1, adminUsername);
+                check.setString(2, adminEmail);
 
                 try (ResultSet rs = check.executeQuery()) {
                     rs.next();
@@ -136,32 +138,32 @@ private void createOwnerAccount() {
                 }
             }
 
-            String hashedPassword = hashPassword(ownerPassword);
+            String hashedPassword = hashPassword(adminPassword);
 
             String insertSQL =
                 "INSERT INTO users " +
                 "(full_name, email, username, password_hash, " +
                 "role, account_status) " +
-                "VALUES (?, ?, ?, ?, 'OWNER', 'ACTIVE')";
+                "VALUES (?, ?, ?, ?, 'ADMIN', 'ACTIVE')";
 
             try (PreparedStatement insert =
                 con.prepareStatement(insertSQL)) {
 
                 insert.setString(1, name);
-                insert.setString(2, ownerEmail);
-                insert.setString(3, ownerUsername);
+                insert.setString(2, adminEmail);
+                insert.setString(3, adminUsername);
                 insert.setString(4, hashedPassword);
 
                 insert.executeUpdate();
             }
 
             showMessage("Success",
-                "System Owner account created successfully!");
+                "System Admin account created successfully!");
 
         } catch (Exception e) {
             e.printStackTrace();
             showMessage("Error",
-                "Could not create the owner account.");
+                "Could not create the Admin account.");
         }
     });
 }
@@ -185,6 +187,7 @@ public static void main(String[] args) {
 private long currentUserId;
 
 
+
 private void showClientDashboard() {
 
     VBox sidebar = new VBox(18);
@@ -192,7 +195,7 @@ private void showClientDashboard() {
     sidebar.setPrefWidth(230);
     sidebar.setStyle("-fx-background-color: #101B2D;");
 
-    Label menuTitle = new Label("CLIENT MENU");
+    Label menuTitle = new Label("CUSTOMER MENU");
     menuTitle.setStyle(
         "-fx-text-fill: #D4AF37;" +
         "-fx-font-size: 20px;" +
@@ -226,37 +229,27 @@ private void showClientDashboard() {
         if (item.equals("Dashboard")) {
             showClientOverview(root);
         }
-else if (item.equals("Tax Summary")) {
-    showClientTaxSummary(root);
-}
+        else if (item.equals("Tax Summary")) {
+            showClientTaxSummary(root);
+        }
         else if (item.equals("My Profile")) {
             showClientProfile(root);
         }
-
         else if (item.equals("Financial Information")) {
             showFinancialInformation(root);
         }
-
         else if (item.equals("My Documents")) {
             showMyDocuments(root);
         }
-else if (item.equals("Interviews")) {
-
-    showClientInterviews(root);
-
-}
-
-else if (item.equals("Payments")) {
-
-    showClientPayments(root);
-
-}
-
-else if (item.equals("Receipts")) {
-
-    showClientReceipts(root);
-
-}
+        else if (item.equals("Interviews")) {
+            showClientInterviews(root);
+        }
+        else if (item.equals("Payments")) {
+            showClientPayments(root);
+        }
+        else if (item.equals("Receipts")) {
+            showClientReceipts(root);
+        }
         else {
 
             Label pageTitle = new Label(item);
@@ -364,15 +357,15 @@ else if (item.equals("Receipts")) {
     Scene scene = new Scene(root, 1100, 700);
 
     primaryStage.setScene(scene);
-    primaryStage.setTitle("Client Dashboard");
+    primaryStage.setTitle("Customer Dashboard");
     primaryStage.centerOnScreen();
 }
 
-
 // CLIENT DASHBOARD OVERVIEW
+
 private void showClientOverview(BorderPane root) {
 
-    Label heading = new Label("CLIENT DASHBOARD");
+    Label heading = new Label("CUSTOMER DASHBOARD");
 
     heading.setStyle(
         "-fx-font-size: 30px;" +
@@ -412,7 +405,6 @@ private void showClientOverview(BorderPane root) {
         "-fx-background-radius: 12;"
     );
 
-    // OVERVIEW CARDS
     HBox firstRow = new HBox(18);
 
     firstRow.getChildren().addAll(
@@ -439,7 +431,6 @@ private void showClientOverview(BorderPane root) {
         )
     );
 
-    // IMPORTANT INFORMATION
     Label informationTitle = new Label(
         "IMPORTANT INFORMATION"
     );
@@ -497,6 +488,7 @@ private void showClientOverview(BorderPane root) {
 
     root.setCenter(scrollPane);
 }
+
 
 
 // CLIENT OVERVIEW CARD
@@ -632,6 +624,7 @@ public void start(Stage stage) {
 
     // MAIN WELCOME PAGE
    
+
 private void showWelcomePage() {
 
     // SYSTEM TITLE
@@ -642,6 +635,7 @@ private void showWelcomePage() {
         "-fx-text-fill: #D4AF37;" +
         "-fx-letter-spacing: 1.5px;"
     );
+
     // SUBTITLE
     Label subtitle = new Label("SMART  •  SIMPLE  •  SECURE");
     subtitle.setStyle(
@@ -724,11 +718,12 @@ private void showWelcomePage() {
     leftContent.setAlignment(Pos.CENTER_LEFT);
     leftContent.setPadding(new Insets(50, 45, 50, 65));
     leftContent.setPrefWidth(620);
+    leftContent.setMaxHeight(Double.MAX_VALUE);
     leftContent.setStyle(
         "-fx-background-color: linear-gradient(to bottom right, #101F3D, #172F55);"
     );
 
-    // RIGHT PANEL TITLE
+    // RIGHT PANEL ICON
     Label icon = new Label("TAX");
     icon.setStyle(
         "-fx-font-size: 48px;" +
@@ -740,6 +735,7 @@ private void showWelcomePage() {
         "-fx-padding: 15 25;"
     );
 
+    // RIGHT PANEL TITLE
     Label panelTitle = new Label(
         "Everything You Need\nIn One Place."
     );
@@ -753,6 +749,7 @@ private void showWelcomePage() {
         "A complete platform designed to make " +
         "tax management organized, transparent and convenient."
     );
+
     panelDescription.setWrapText(true);
     panelDescription.setMaxWidth(330);
     panelDescription.setStyle(
@@ -763,7 +760,7 @@ private void showWelcomePage() {
 
     // FEATURES
     VBox feature1 = createFeature(
-        "✓", "Secure client information"
+        "✓", "Secure customer information"
     );
 
     VBox feature2 = createFeature(
@@ -792,27 +789,25 @@ private void showWelcomePage() {
     rightContent.setAlignment(Pos.CENTER_LEFT);
     rightContent.setPadding(new Insets(45));
     rightContent.setPrefWidth(430);
+    rightContent.setMaxHeight(Double.MAX_VALUE);
     rightContent.setStyle(
         "-fx-background-color: linear-gradient(to bottom, #1D3B65, #102541);"
     );
 
-    // MAIN LAYOUT
-   HBox mainLayout = new HBox(
-    leftContent,
-    rightContent
-);
-mainLayout.setMinHeight(0);
-mainLayout.setMaxHeight(Double.MAX_VALUE);
+    // MAIN HORIZONTAL LAYOUT
+    HBox mainLayout = new HBox(
+        leftContent,
+        rightContent
+    );
 
-VBox.setVgrow(mainLayout, Priority.ALWAYS);
+    mainLayout.setMinHeight(0);
+    mainLayout.setMaxHeight(Double.MAX_VALUE);
 
-leftContent.setMaxHeight(Double.MAX_VALUE);
-rightContent.setMaxHeight(Double.MAX_VALUE);
-// Allow both panels to expand horizontally
-HBox.setHgrow(leftContent, Priority.ALWAYS);
-HBox.setHgrow(rightContent, Priority.ALWAYS);
+    HBox.setHgrow(leftContent, Priority.ALWAYS);
+    HBox.setHgrow(rightContent, Priority.ALWAYS);
 
-mainLayout.setMaxHeight(Double.MAX_VALUE);
+    VBox.setVgrow(mainLayout, Priority.ALWAYS);
+
     // FOOTER
     Label footer = new Label(
         "© 2026 TAX MANAGEMENT SYSTEM  |  YOUR TAX, YOUR CONTROL"
@@ -834,11 +829,12 @@ mainLayout.setMaxHeight(Double.MAX_VALUE);
     );
 
     root.setStyle("-fx-background-color: #101F3D;");
+    root.setFillWidth(true);
 
     // SCENE
     Scene scene = new Scene(root, 1050, 650);
 
-    // KEEP YOUR CSS FILE LOADED
+    // LOAD CSS FILE
     java.net.URL cssURL =
         getClass().getResource("style.css");
 
@@ -849,14 +845,16 @@ mainLayout.setMaxHeight(Double.MAX_VALUE);
     primaryStage.setTitle("Tax Management System");
     primaryStage.setScene(scene);
     primaryStage.setResizable(true);
+    primaryStage.centerOnScreen();
     primaryStage.show();
 }
 
-    // FEATURE ITEMS
-    
+
+// FEATURE ITEMS
 private VBox createFeature(String symbol, String text) {
 
     Label check = new Label(symbol);
+
     check.setStyle(
         "-fx-font-size: 17px;" +
         "-fx-font-weight: bold;" +
@@ -867,6 +865,7 @@ private VBox createFeature(String symbol, String text) {
     );
 
     Label featureText = new Label(text);
+
     featureText.setStyle(
         "-fx-font-size: 14px;" +
         "-fx-font-weight: bold;" +
@@ -881,6 +880,7 @@ private VBox createFeature(String symbol, String text) {
 
     // CLIENT LOGIN PLACEHOLDER
     
+
 
 
 
@@ -914,8 +914,10 @@ private void showClientLogin() {
         String password = passwordField.getText();
 
         if (username.isEmpty() || password.isEmpty()) {
-            showMessage("Missing Information",
-                "Please enter your username and password.");
+            showMessage(
+                "Missing Information",
+                "Please enter your username and password."
+            );
             return;
         }
 
@@ -924,77 +926,110 @@ private void showClientLogin() {
             "FROM users WHERE username = ?";
 
         try (java.sql.Connection connection =
-                 DBConnection.getConnection();
+                 DBConnection.getConnection()) {
 
-             java.sql.PreparedStatement statement =
-                 connection.prepareStatement(sql)) {
+            if (connection == null) {
+                showMessage(
+                    "Database Error",
+                    "Could not connect to the database."
+                );
+                return;
+            }
 
-            statement.setString(1, username);
+            try (java.sql.PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
 
-            try (java.sql.ResultSet result =
-                     statement.executeQuery()) {
+                statement.setString(1, username);
 
-                if (result.next()) {
+                try (java.sql.ResultSet result =
+                         statement.executeQuery()) {
 
-                    String storedPassword =
-                        result.getString("password_hash");
+                    if (result.next()) {
 
-                    String role = result.getString("role");
+                        String storedPassword =
+                            result.getString("password_hash");
 
-                    String status =
-                        result.getString("account_status");
+                        String role =
+                            result.getString("role");
 
-                    if (!"ACTIVE".equals(status)) {
+                        String status =
+                            result.getString("account_status");
 
-                        showMessage("Account Inactive",
-                            "Your account is inactive.");
+                        if (!"ACTIVE".equalsIgnoreCase(status)) {
 
-                    } else if (verifyPassword(
-                            password, storedPassword)) {
+                            showMessage(
+                                "Account Inactive",
+                                "Your account is inactive. Please contact the system administrator."
+                            );
 
-                        // IMPORTANT: Store the logged-in user's ID
-                        currentUserId =
-                            result.getLong("user_id");
+                        } else if (verifyPassword(
+                                password, storedPassword)) {
 
-                        System.out.println(
-                            "Logged-in User ID: " + currentUserId
-                        );
+                            currentUserId =
+                                result.getLong("user_id");
 
-                     switch (role.toUpperCase().trim()) {
+                            System.out.println(
+                                "Logged-in User ID: " + currentUserId
+                            );
 
-    case "OWNER":
-        showOwnerDashboard();
-        break;
+                            if (role == null) {
+                                showMessage(
+                                    "Login Error",
+                                    "Your account has no assigned role."
+                                );
+                                return;
+                            }
 
-    case "ADMIN":
-        showAdminDashboard();
-        break;
+                            switch (role.trim().toUpperCase()) {
 
-    case "CLIENT":
-        showClientDashboard();
-        break;
+                                case "ADMIN":
+                                    showOwnerDashboard();
+                                    break;
 
-    default:
-        showMessage("Login Error", "Invalid account role.");
-        break;
-}
+                                case "STAFF":
+                                    showAdminDashboard();
+                                    break;
+
+                                case "CUSTOMER":
+                                    showClientDashboard();
+                                    break;
+
+                                default:
+                                    currentUserId = -1;
+
+                                    showMessage(
+                                        "Login Error",
+                                        "Invalid account role: " + role
+                                    );
+                                    break;
+                            }
+
+                        } else {
+
+                            showMessage(
+                                "Login Failed",
+                                "Incorrect username or password."
+                            );
+                        }
+
                     } else {
 
-                        showMessage("Login Failed",
-                            "Incorrect username or password.");
+                        showMessage(
+                            "Login Failed",
+                            "Incorrect username or password."
+                        );
                     }
-
-                } else {
-
-                    showMessage("Login Failed",
-                        "Incorrect username or password.");
                 }
             }
 
         } catch (Exception e) {
 
-            showMessage("Database Error", e.getMessage());
             e.printStackTrace();
+
+            showMessage(
+                "Database Error",
+                "Login failed: " + e.getMessage()
+            );
         }
     });
 
@@ -1018,11 +1053,9 @@ private void showClientLogin() {
     Scene scene = new Scene(layout, 500, 450);
 
     primaryStage.setScene(scene);
-    primaryStage.setTitle("Client Login");
+    primaryStage.setTitle("Tax Management System Login");
+    primaryStage.centerOnScreen();
 }
-
-
-
 
 private void showClientRegistration() {
 
@@ -1048,11 +1081,10 @@ private void showClientRegistration() {
     TextField phoneField = new TextField();
     phoneField.setPromptText("Phone Number");
     phoneField.setMaxWidth(320);
-    
-TextField tinField = new TextField();
-tinField.setPromptText("Ethiopian TIN Number");
-tinField.setMaxWidth(320);
 
+    TextField tinField = new TextField();
+    tinField.setPromptText("Ethiopian TIN Number");
+    tinField.setMaxWidth(320);
 
     TextField usernameField = new TextField();
     usernameField.setPromptText("Create Username");
@@ -1071,6 +1103,7 @@ tinField.setMaxWidth(320);
     registerButton.getStyleClass().add("login-button");
 
     registerButton.setOnAction(event -> {
+        
 
         String name = nameField.getText().trim();
         String email = emailField.getText().trim();
@@ -1080,116 +1113,155 @@ tinField.setMaxWidth(320);
         String password = passwordField.getText();
         String confirmPassword = confirmPasswordField.getText();
 
+        // CHECK REQUIRED FIELDS
         if (name.isEmpty() || email.isEmpty()
-        || phone.isEmpty() || tin.isEmpty()
-        || username.isEmpty() || password.isEmpty()
-        || confirmPassword.isEmpty()) {
+                || phone.isEmpty() || tin.isEmpty()
+                || username.isEmpty() || password.isEmpty()
+                || confirmPassword.isEmpty()) {
 
-            showMessage("Registration Error",
-                    "Please complete all fields.");
+            showMessage(
+                "Registration Error",
+                "Please complete all fields."
+            );
             return;
         }
 
+        // CHECK EMAIL
         if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
-            showMessage("Invalid Email",
-                    "Please enter a valid email address.");
+
+            showMessage(
+                "Invalid Email",
+                "Please enter a valid email address."
+            );
             return;
         }
 
+        // CHECK PHONE
         if (!phone.matches("\\+?[0-9]{9,15}")) {
-            showMessage("Invalid Phone",
-                    "Enter a valid phone number.");
+
+            showMessage(
+                "Invalid Phone",
+                "Enter a valid phone number."
+            );
             return;
         }
 
-if (!tin.matches("[0-9]{10}")) {
-    showMessage("Invalid TIN",
-            "TIN must contain exactly 10 digits.");
-    return;
-}
+        // CHECK TIN
+        if (!tin.matches("[0-9]{10}")) {
 
+            showMessage(
+                "Invalid TIN",
+                "TIN must contain exactly 10 digits."
+            );
+            return;
+        }
+
+        // CHECK PASSWORD LENGTH
         if (password.length() < 8) {
-            showMessage("Weak Password",
-                    "Password must contain at least 8 characters.");
+
+            showMessage(
+                "Weak Password",
+                "Password must contain at least 8 characters."
+            );
             return;
         }
 
+        // CHECK PASSWORD CONFIRMATION
         if (!password.equals(confirmPassword)) {
-            showMessage("Password Error",
-                    "Your passwords do not match.");
+
+            showMessage(
+                "Password Error",
+                "Your passwords do not match."
+            );
             return;
         }
 
+        // INSERT CUSTOMER ACCOUNT
         String userSQL =
-                
-                "INSERT INTO users "
-                + "(full_name, email, phone, username, password_hash, role) "
-                + "VALUES (?, ?, ?, ?, ?, 'CLIENT')";
+            "INSERT INTO users " +
+            "(full_name, email, phone, username, password_hash, role) " +
+            "VALUES (?, ?, ?, ?, ?, 'CUSTOMER')";
 
-       String clientSQL =
-        "INSERT INTO clients (user_id, tin_number) VALUES (?, ?)";
+        // INSERT CUSTOMER PROFILE
+        String clientSQL =
+            "INSERT INTO clients (user_id, tin_number) VALUES (?, ?)";
+
         try (java.sql.Connection connection =
-                DBConnection.getConnection()) {
+                 DBConnection.getConnection()) {
 
             if (connection == null) {
-                showMessage("Database Error",
-                        "Could not connect to PostgreSQL.");
+
+                showMessage(
+                    "Database Error",
+                    "Could not connect to PostgreSQL."
+                );
                 return;
             }
 
             connection.setAutoCommit(false);
 
             try {
-                // CHECK WHETHER USERNAME ALREADY EXISTS
-String checkSQL =
-        "SELECT user_id FROM users WHERE username = ?";
 
-try (java.sql.PreparedStatement checkStatement =
-        connection.prepareStatement(checkSQL)) {
+                // CHECK DUPLICATE USERNAME OR EMAIL
+                String checkSQL =
+                    "SELECT user_id FROM users " +
+                    "WHERE username = ? OR email = ?";
 
-    checkStatement.setString(1, username);
+                try (java.sql.PreparedStatement checkStatement =
+                         connection.prepareStatement(checkSQL)) {
 
-    try (java.sql.ResultSet rs = checkStatement.executeQuery()) {
+                    checkStatement.setString(1, username);
+                    checkStatement.setString(2, email);
 
-        if (rs.next()) {
-            showMessage(
-                "Username Already Exists",
-                "This username is already taken. Please choose another."
-            );
-            return;
-        }
-    }
-}
+                    try (java.sql.ResultSet rs =
+                             checkStatement.executeQuery()) {
 
-// CHECK WHETHER TIN ALREADY EXISTS
-String checkTinSQL =
-        "SELECT client_id FROM clients WHERE tin_number = ?";
+                        if (rs.next()) {
 
-try (java.sql.PreparedStatement tinStatement =
-        connection.prepareStatement(checkTinSQL)) {
+                            connection.rollback();
 
-    tinStatement.setString(1, tin);
+                            showMessage(
+                                "Account Already Exists",
+                                "This username or email is already registered."
+                            );
+                            return;
+                        }
+                    }
+                }
 
-    try (java.sql.ResultSet rs = tinStatement.executeQuery()) {
+                // CHECK DUPLICATE TIN
+                String checkTinSQL =
+                    "SELECT client_id FROM clients WHERE tin_number = ?";
 
-        if (rs.next()) {
-            connection.rollback();
+                try (java.sql.PreparedStatement tinStatement =
+                         connection.prepareStatement(checkTinSQL)) {
 
-            showMessage(
-                "TIN Already Registered",
-                "This TIN already belongs to another client."
-            );
-            return;
-        }
-    }
-}
+                    tinStatement.setString(1, tin);
+
+                    try (java.sql.ResultSet rs =
+                             tinStatement.executeQuery()) {
+
+                        if (rs.next()) {
+
+                            connection.rollback();
+
+                            showMessage(
+                                "TIN Already Registered",
+                                "This TIN already belongs to another customer."
+                            );
+                            return;
+                        }
+                    }
+                }
 
                 long userId;
 
+                // CREATE CUSTOMER USER ACCOUNT
                 try (java.sql.PreparedStatement userStatement =
-                        connection.prepareStatement(
-                                userSQL,
-                                java.sql.Statement.RETURN_GENERATED_KEYS)) {
+                         connection.prepareStatement(
+                             userSQL,
+                             java.sql.Statement.RETURN_GENERATED_KEYS
+                         )) {
 
                     userStatement.setString(1, name);
                     userStatement.setString(2, email);
@@ -1200,11 +1272,12 @@ try (java.sql.PreparedStatement tinStatement =
                     userStatement.executeUpdate();
 
                     try (java.sql.ResultSet keys =
-                            userStatement.getGeneratedKeys()) {
+                             userStatement.getGeneratedKeys()) {
 
                         if (!keys.next()) {
+
                             throw new java.sql.SQLException(
-                                    "User ID was not generated."
+                                "User ID was not generated."
                             );
                         }
 
@@ -1212,20 +1285,23 @@ try (java.sql.PreparedStatement tinStatement =
                     }
                 }
 
-               try (java.sql.PreparedStatement clientStatement =
-        connection.prepareStatement(clientSQL)) {
+                // CREATE CUSTOMER PROFILE
+                try (java.sql.PreparedStatement clientStatement =
+                         connection.prepareStatement(clientSQL)) {
 
-    clientStatement.setLong(1, userId);
-    clientStatement.setString(2, tin);
+                    clientStatement.setLong(1, userId);
+                    clientStatement.setString(2, tin);
 
-    clientStatement.executeUpdate();
-}
+                    clientStatement.executeUpdate();
+                }
 
+                // SAVE BOTH RECORDS
                 connection.commit();
 
-                showMessage("Registration Successful",
-                        "Your account has been created successfully! "
-                        + "You can now log in.");
+                showMessage(
+                    "Registration Successful",
+                    "Your customer account has been created successfully! You can now log in."
+                );
 
                 showClientLogin();
 
@@ -1235,30 +1311,39 @@ try (java.sql.PreparedStatement tinStatement =
 
                 if (e instanceof java.sql.SQLException
                         && "23505".equals(
-                                ((java.sql.SQLException) e).getSQLState())) {
+                            ((java.sql.SQLException) e).getSQLState()
+                        )) {
 
-                    showMessage("Registration Error",
-                            "This username or email is already registered.");
+                    showMessage(
+                        "Registration Error",
+                        "This username, email, or TIN is already registered."
+                    );
 
                 } else {
 
-                    showMessage("Registration Error",
-                            "Could not create account: " + e.getMessage());
+                    showMessage(
+                        "Registration Error",
+                        "Could not create account: " + e.getMessage()
+                    );
+
                     e.printStackTrace();
                 }
 
             } finally {
+
                 connection.setAutoCommit(true);
             }
 
         } catch (Exception e) {
 
-            showMessage("Database Error", e.getMessage());
             e.printStackTrace();
+
+            showMessage(
+                "Database Error",
+                e.getMessage()
+            );
         }
-        
     });
-    
 
     Button backButton = new Button("BACK TO HOME");
     backButton.setOnAction(event -> showWelcomePage());
@@ -1285,7 +1370,8 @@ try (java.sql.PreparedStatement tinStatement =
     Scene scene = new Scene(layout, 500, 650);
 
     primaryStage.setScene(scene);
-    primaryStage.setTitle("Client Registration");
+    primaryStage.setTitle("Customer Registration");
+    primaryStage.centerOnScreen();
 }
 
     
@@ -1296,9 +1382,9 @@ try (java.sql.PreparedStatement tinStatement =
 
     // MY PROFILE PAGE
    
+
 private void showEditClientProfile(BorderPane root) {
 
-    // PAGE HEADING
     Label heading = new Label("EDIT MY PROFILE");
     heading.setStyle(
         "-fx-font-size: 26px;" +
@@ -1314,7 +1400,6 @@ private void showEditClientProfile(BorderPane root) {
         "-fx-text-fill: #64748B;"
     );
 
-    // TEXT FIELDS
     TextField fullNameField = new TextField();
     TextField emailField = new TextField();
     TextField phoneField = new TextField();
@@ -1335,25 +1420,18 @@ private void showEditClientProfile(BorderPane root) {
     };
 
     String[] prompts = {
-        "Enter full name",
-        "Enter email address",
-        "Enter phone number",
-        "Enter username",
-        "YYYY-MM-DD",
-        "Enter gender",
-        "Enter address",
-        "Enter city",
-        "Enter region",
-        "Enter TIN number",
+        "Enter full name", "Enter email address",
+        "Enter phone number", "Enter username",
+        "YYYY-MM-DD", "Enter gender",
+        "Enter address", "Enter city",
+        "Enter region", "Enter TIN number",
         "Enter occupation"
     };
 
     for (int i = 0; i < fields.length; i++) {
-
         fields[i].setPromptText(prompts[i]);
         fields[i].setMaxWidth(Double.MAX_VALUE);
         fields[i].setPrefHeight(38);
-
         fields[i].setStyle(
             "-fx-background-color: #F8FAFC;" +
             "-fx-border-color: #CBD5E1;" +
@@ -1363,7 +1441,6 @@ private void showEditClientProfile(BorderPane root) {
         );
     }
 
-    // LOAD EXISTING CLIENT INFORMATION
     String selectSQL =
         "SELECT u.full_name, u.email, u.phone, u.username, " +
         "c.date_of_birth, c.gender, c.address, c.city, " +
@@ -1420,7 +1497,6 @@ private void showEditClientProfile(BorderPane root) {
         return;
     }
 
-    // BUTTONS
     Button saveButton = new Button("SAVE CHANGES");
     Button cancelButton = new Button("CANCEL");
 
@@ -1444,10 +1520,8 @@ private void showEditClientProfile(BorderPane root) {
         "-fx-background-radius: 7;"
     );
 
-    // SAVE CHANGES
     saveButton.setOnAction(event -> {
 
-        // SAFELY READ ALL FIELD VALUES
         String fullName = safeText(fullNameField);
         String email = safeText(emailField);
         String phone = safeText(phoneField);
@@ -1461,7 +1535,6 @@ private void showEditClientProfile(BorderPane root) {
         String tin = safeText(tinField);
         String occupation = safeText(occupationField);
 
-        // VALIDATE REQUIRED FIELDS
         if (fullName.isEmpty() ||
             email.isEmpty() ||
             username.isEmpty()) {
@@ -1477,7 +1550,6 @@ private void showEditClientProfile(BorderPane root) {
             return;
         }
 
-        // VALIDATE DATE
         java.sql.Date sqlDate = null;
 
         if (!dob.isEmpty()) {
@@ -1522,7 +1594,6 @@ private void showEditClientProfile(BorderPane root) {
 
             try {
 
-                // UPDATE USERS TABLE
                 try (java.sql.PreparedStatement pst =
                         conn.prepareStatement(updateUsers)) {
 
@@ -1541,7 +1612,6 @@ private void showEditClientProfile(BorderPane root) {
                     }
                 }
 
-                // INSERT OR UPDATE CLIENTS TABLE
                 try (java.sql.PreparedStatement pst =
                         conn.prepareStatement(upsertClients)) {
 
@@ -1563,19 +1633,18 @@ private void showEditClientProfile(BorderPane root) {
                     pst.executeUpdate();
                 }
 
-                // SAVE TRANSACTION
                 conn.commit();
 
                 showMessage("Success",
                     "Your profile has been updated successfully!");
 
-                // SHOW UPDATED PROFILE
                 showClientProfile(root);
 
             } catch (Exception e) {
-
                 conn.rollback();
                 throw e;
+            } finally {
+                conn.setAutoCommit(true);
             }
 
         } catch (Exception e) {
@@ -1598,12 +1667,8 @@ private void showEditClientProfile(BorderPane root) {
         }
     });
 
-    // CANCEL BUTTON
-    cancelButton.setOnAction(event -> {
-        showClientProfile(root);
-    });
+    cancelButton.setOnAction(event -> showClientProfile(root));
 
-    // FORM CARD
     VBox form = new VBox(18);
     form.setAlignment(Pos.CENTER_LEFT);
     form.setPadding(new Insets(35));
@@ -1617,46 +1682,21 @@ private void showEditClientProfile(BorderPane root) {
     );
 
     form.getChildren().addAll(
-        heading,
-        subtitle,
-
-        new Label("Full Name"),
-        fullNameField,
-
-        new Label("Email Address"),
-        emailField,
-
-        new Label("Phone Number"),
-        phoneField,
-
-        new Label("Username"),
-        usernameField,
-
-        new Label("Date of Birth"),
-        dobField,
-
-        new Label("Gender"),
-        genderField,
-
-        new Label("Address"),
-        addressField,
-
-        new Label("City"),
-        cityField,
-
-        new Label("Region"),
-        regionField,
-
-        new Label("TIN Number"),
-        tinField,
-
-        new Label("Occupation"),
-        occupationField,
-
+        heading, subtitle,
+        new Label("Full Name"), fullNameField,
+        new Label("Email Address"), emailField,
+        new Label("Phone Number"), phoneField,
+        new Label("Username"), usernameField,
+        new Label("Date of Birth"), dobField,
+        new Label("Gender"), genderField,
+        new Label("Address"), addressField,
+        new Label("City"), cityField,
+        new Label("Region"), regionField,
+        new Label("TIN Number"), tinField,
+        new Label("Occupation"), occupationField,
         new HBox(15, saveButton, cancelButton)
     );
 
-    // PAGE DESIGN - SAME STYLE AS CHANGE PASSWORD
     VBox page = new VBox(form);
     page.setAlignment(Pos.TOP_CENTER);
     page.setPadding(new Insets(40));
@@ -1671,6 +1711,7 @@ private void showEditClientProfile(BorderPane root) {
 
     root.setCenter(scrollPane);
 }
+
 
 private void showClientProfile(BorderPane root) {
 
@@ -1688,7 +1729,6 @@ private void showClientProfile(BorderPane root) {
     Label subtitle = new Label(
         "View and manage your personal account information."
     );
-
     subtitle.setStyle(
         "-fx-font-size: 14px;" +
         "-fx-text-fill: #64748B;"
@@ -1720,54 +1760,62 @@ private void showClientProfile(BorderPane root) {
         "LEFT JOIN clients c ON u.user_id = c.user_id " +
         "WHERE u.user_id = ?";
 
-    try (java.sql.Connection conn = DBConnection.getConnection();
-         java.sql.PreparedStatement pst =
-             conn.prepareStatement(sql)) {
+    try (java.sql.Connection conn = DBConnection.getConnection()) {
 
-        pst.setLong(1, currentUserId);
+        if (conn == null) {
+            showMessage("Database Error",
+                "Could not connect to PostgreSQL.");
+            return;
+        }
 
-        try (java.sql.ResultSet rs = pst.executeQuery()) {
+        try (java.sql.PreparedStatement pst =
+                conn.prepareStatement(sql)) {
 
-            if (rs.next()) {
+            pst.setLong(1, currentUserId);
 
-                String[][] fields = {
-                    {"Full Name", "full_name"},
-                    {"Email Address", "email"},
-                    {"Phone Number", "phone"},
-                    {"Username", "username"},
-                    {"Date of Birth", "date_of_birth"},
-                    {"Gender", "gender"},
-                    {"Address", "address"},
-                    {"City", "city"},
-                    {"Region", "region"},
-                    {"TIN Number", "tin_number"},
-                    {"Occupation", "occupation"}
-                };
+            try (java.sql.ResultSet rs = pst.executeQuery()) {
 
-                for (String[] field : fields) {
+                if (rs.next()) {
 
-                    String value = rs.getString(field[1]);
+                    String[][] fields = {
+                        {"Full Name", "full_name"},
+                        {"Email Address", "email"},
+                        {"Phone Number", "phone"},
+                        {"Username", "username"},
+                        {"Date of Birth", "date_of_birth"},
+                        {"Gender", "gender"},
+                        {"Address", "address"},
+                        {"City", "city"},
+                        {"Region", "region"},
+                        {"TIN Number", "tin_number"},
+                        {"Occupation", "occupation"}
+                    };
 
-                    if (value == null || value.trim().isEmpty()) {
-                        value = "Not provided";
+                    for (String[] field : fields) {
+
+                        String value = rs.getString(field[1]);
+
+                        if (value == null || value.trim().isEmpty()) {
+                            value = "Not provided";
+                        }
+
+                        Label info = new Label(
+                            field[0] + ":  " + value
+                        );
+
+                        info.setStyle(
+                            "-fx-font-size: 15px;" +
+                            "-fx-text-fill: #334155;"
+                        );
+
+                        informationCard.getChildren().add(info);
                     }
 
-                    Label info = new Label(
-                        field[0] + ":  " + value
-                    );
-
-                    info.setStyle(
-                        "-fx-font-size: 15px;" +
-                        "-fx-text-fill: #334155;"
-                    );
-
-                    informationCard.getChildren().add(info);
+                } else {
+                    showMessage("Profile Error",
+                        "Your account was not found.");
+                    return;
                 }
-
-            } else {
-                showMessage("Profile Error",
-                    "Your account was not found.");
-                return;
             }
         }
 
@@ -1806,30 +1854,28 @@ private void showClientProfile(BorderPane root) {
     HBox buttons = new HBox(15);
     buttons.setAlignment(Pos.CENTER_LEFT);
     buttons.getChildren().addAll(
-        editButton,
-        changePasswordButton
+        editButton, changePasswordButton
     );
 
     profileContent.getChildren().addAll(
-        heading,
-        subtitle,
-        informationCard,
-        buttons
+        heading, subtitle, informationCard, buttons
     );
 
     ScrollPane scrollPane = new ScrollPane(profileContent);
     scrollPane.setFitToWidth(true);
+    scrollPane.setStyle("-fx-background: #F1F5F9;");
 
     root.setCenter(scrollPane);
 }
 
-   
+
 private void showChangePassword(BorderPane root) {
 
     VBox form = new VBox(18);
     form.setAlignment(Pos.CENTER);
     form.setPadding(new Insets(35));
     form.setMaxWidth(500);
+
     form.setStyle(
         "-fx-background-color: white;" +
         "-fx-background-radius: 15;" +
@@ -1883,54 +1929,65 @@ private void showChangePassword(BorderPane root) {
         if (oldPass.isEmpty() || newPass.isEmpty()
                 || confirmPass.isEmpty()) {
             showMessage("Missing Information",
-                    "Please fill in all password fields.");
+                "Please fill in all password fields.");
             return;
         }
 
         if (newPass.length() < 8) {
             showMessage("Weak Password",
-                    "New password must contain at least 8 characters.");
+                "New password must contain at least 8 characters.");
             return;
         }
 
         if (!newPass.equals(confirmPass)) {
             showMessage("Password Error",
-                    "New passwords do not match.");
+                "New passwords do not match.");
             return;
         }
 
         if (oldPass.equals(newPass)) {
             showMessage("Password Error",
-                    "Your new password must be different.");
+                "Your new password must be different.");
             return;
         }
 
-        String sql = "SELECT password_hash FROM users WHERE user_id = ?";
+        String sql =
+            "SELECT password_hash FROM users WHERE user_id = ?";
 
-        try (java.sql.Connection conn = DBConnection.getConnection();
-             java.sql.PreparedStatement pst =
-                     conn.prepareStatement(sql)) {
+        try (java.sql.Connection conn = DBConnection.getConnection()) {
 
-            pst.setLong(1, currentUserId);
+            if (conn == null) {
+                showMessage("Database Error",
+                    "Could not connect to PostgreSQL.");
+                return;
+            }
 
-            try (java.sql.ResultSet rs = pst.executeQuery()) {
+            try (java.sql.PreparedStatement pst =
+                    conn.prepareStatement(sql)) {
 
-                if (!rs.next()) {
-                    showMessage("Error", "User account not found.");
-                    return;
-                }
+                pst.setLong(1, currentUserId);
 
-                String storedPassword = rs.getString("password_hash");
+                try (java.sql.ResultSet rs = pst.executeQuery()) {
 
-                if (!verifyPassword(oldPass, storedPassword)) {
-                    showMessage("Incorrect Password",
+                    if (!rs.next()) {
+                        showMessage("Error",
+                            "User account not found.");
+                        return;
+                    }
+
+                    String storedPassword =
+                        rs.getString("password_hash");
+
+                    if (!verifyPassword(oldPass, storedPassword)) {
+                        showMessage("Incorrect Password",
                             "Your current password is incorrect.");
-                    return;
+                        return;
+                    }
                 }
             }
 
             String updateSQL =
-                    "UPDATE users SET password_hash = ? WHERE user_id = ?";
+                "UPDATE users SET password_hash = ? WHERE user_id = ?";
 
             try (java.sql.PreparedStatement updatePst =
                     conn.prepareStatement(updateSQL)) {
@@ -1942,10 +1999,11 @@ private void showChangePassword(BorderPane root) {
 
                 if (updated == 1) {
                     showMessage("Success",
-                            "Your password has been updated successfully.");
+                        "Your password has been updated successfully.");
                     showClientProfile(root);
                 } else {
-                    showMessage("Error", "Password update failed.");
+                    showMessage("Error",
+                        "Password update failed.");
                 }
             }
 
@@ -1955,7 +2013,9 @@ private void showChangePassword(BorderPane root) {
         }
     });
 
-    cancelButton.setOnAction(event -> showClientProfile(root));
+    cancelButton.setOnAction(event ->
+        showClientProfile(root)
+    );
 
     form.getChildren().addAll(
         heading,
@@ -1982,13 +2042,13 @@ private void showMessage(String title, String message) {
     alert.setTitle(title);
     alert.setHeaderText(null);
     alert.setContentText(
-        message == null ? "An unexpected error occurred." : message
+        message == null
+            ? "An unexpected error occurred."
+            : message
     );
 
     alert.showAndWait();
 }
-
-
 
 
 private void showFinancialInformation(BorderPane root) {
@@ -2151,12 +2211,10 @@ private void showFinancialInformation(BorderPane root) {
 
             String type = employmentType.getValue();
 
-            // Get both client_id and TIN of logged-in client.
             String clientSql =
                 "SELECT client_id, tin_number " +
                 "FROM clients WHERE user_id = ?";
 
-            // Insert financial information with TIN.
             String insertSql =
                 "INSERT INTO financial_information (" +
                 "client_id, tin_number, tax_year, " +
@@ -2176,23 +2234,7 @@ private void showFinancialInformation(BorderPane root) {
                         "Could not connect to PostgreSQL.");
                     return;
                 }
-try (java.sql.Statement st = conn.createStatement();
-     java.sql.ResultSet rs = st.executeQuery(
-         "SELECT current_database(), current_schema(), " +
-         "current_setting('search_path'), " +
-         "inet_server_addr(), inet_server_port(), " +
-         "(SELECT COUNT(*) FROM public.financial_information)"
-     )) {
 
-    if (rs.next()) {
-        System.out.println("DATABASE: " + rs.getString(1));
-        System.out.println("SCHEMA: " + rs.getString(2));
-        System.out.println("SEARCH PATH: " + rs.getString(3));
-        System.out.println("SERVER IP: " + rs.getString(4));
-        System.out.println("SERVER PORT: " + rs.getString(5));
-        System.out.println("PUBLIC FINANCIAL ROWS: " + rs.getLong(6));
-    }
-}
                 long clientId;
                 String tinNumber;
 
@@ -2204,8 +2246,8 @@ try (java.sql.Statement st = conn.createStatement();
                     try (java.sql.ResultSet rs = ps.executeQuery()) {
 
                         if (!rs.next()) {
-                            showMessage("Client Not Found",
-                                "Your client profile was not found.");
+                            showMessage("Customer Not Found",
+                                "Your customer profile was not found.");
                             return;
                         }
 
@@ -2286,6 +2328,13 @@ try (java.sql.Statement st = conn.createStatement();
             showMessage("Database Error",
                 "Could not save financial information: "
                 + e.getMessage());
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            showMessage("Error",
+                e.getMessage());
         }
     });
 
@@ -2307,14 +2356,17 @@ try (java.sql.Statement st = conn.createStatement();
 
     ScrollPane scrollPane = new ScrollPane(card);
     scrollPane.setFitToWidth(true);
+    scrollPane.setFitToHeight(true);
     scrollPane.setStyle("-fx-background: #F1F5F9;");
 
     page.getChildren().addAll(title, subtitle, scrollPane);
+    VBox.setVgrow(scrollPane, Priority.ALWAYS);
 
     root.setCenter(page);
 }
 
     
+
 private void showMyDocuments(BorderPane root) {
 
     Label heading = new Label("MY DOCUMENTS");
@@ -2332,12 +2384,13 @@ private void showMyDocuments(BorderPane root) {
     Button uploadButton = new Button("UPLOAD DOCUMENT");
     Button deleteButton = new Button("DELETE SELECTED DOCUMENT");
 
-deleteButton.setStyle(
-    "-fx-background-color: #DC2626;" +
-    "-fx-text-fill: white;" +
-    "-fx-font-weight: bold;" +
-    "-fx-padding: 12 20 12 20;"
-);
+    deleteButton.setStyle(
+        "-fx-background-color: #DC2626;" +
+        "-fx-text-fill: white;" +
+        "-fx-font-weight: bold;" +
+        "-fx-padding: 12 20 12 20;"
+    );
+
     uploadButton.setStyle(
         "-fx-background-color: #D4AF37;" +
         "-fx-text-fill: #101B2D;" +
@@ -2350,140 +2403,145 @@ deleteButton.setStyle(
     TableColumn<String[], String> nameColumn =
         new TableColumn<>("Document Name");
     nameColumn.setCellValueFactory(data ->
-        new javafx.beans.property.SimpleStringProperty(
-            data.getValue()[0]
-        )
+        new javafx.beans.property.SimpleStringProperty(data.getValue()[0])
     );
 
     TableColumn<String[], String> typeColumn =
         new TableColumn<>("Type");
     typeColumn.setCellValueFactory(data ->
-        new javafx.beans.property.SimpleStringProperty(
-            data.getValue()[1]
-        )
+        new javafx.beans.property.SimpleStringProperty(data.getValue()[1])
     );
 
     TableColumn<String[], String> statusColumn =
         new TableColumn<>("Status");
     statusColumn.setCellValueFactory(data ->
-        new javafx.beans.property.SimpleStringProperty(
-            data.getValue()[2]
-        )
+        new javafx.beans.property.SimpleStringProperty(data.getValue()[2])
     );
 
     TableColumn<String[], String> dateColumn =
         new TableColumn<>("Uploaded At");
     dateColumn.setCellValueFactory(data ->
-        new javafx.beans.property.SimpleStringProperty(
-            data.getValue()[3]
-        )
+        new javafx.beans.property.SimpleStringProperty(data.getValue()[3])
     );
 
     TableColumn<String[], String> commentColumn =
-    new TableColumn<>("Owner Comment");
+        new TableColumn<>("Admin Comment");
+    commentColumn.setCellValueFactory(data ->
+        new javafx.beans.property.SimpleStringProperty(data.getValue()[4])
+    );
 
-commentColumn.setCellValueFactory(data ->
-    new javafx.beans.property.SimpleStringProperty(
-        data.getValue()[4]
-    )
-);
+    TableColumn<String[], String> reviewColumn =
+        new TableColumn<>("Reviewed At");
+    reviewColumn.setCellValueFactory(data ->
+        new javafx.beans.property.SimpleStringProperty(data.getValue()[5])
+    );
 
-TableColumn<String[], String> reviewColumn =
-    new TableColumn<>("Reviewed At");
+    table.getColumns().addAll(
+        nameColumn,
+        typeColumn,
+        statusColumn,
+        dateColumn,
+        commentColumn,
+        reviewColumn
+    );
 
-reviewColumn.setCellValueFactory(data ->
-    new javafx.beans.property.SimpleStringProperty(
-        data.getValue()[5]
-    )
-);
+    table.setColumnResizePolicy(
+        TableView.CONSTRAINED_RESIZE_POLICY
+    );
 
-table.getColumns().addAll(
-    nameColumn,
-    typeColumn,
-    statusColumn,
-    dateColumn,
-    commentColumn,
-    reviewColumn
-);
-table.setRowFactory(tv -> {
-    javafx.scene.control.TableRow<String[]> row =
-        new javafx.scene.control.TableRow<>();
+    table.setRowFactory(tv -> {
+        javafx.scene.control.TableRow<String[]> row =
+            new javafx.scene.control.TableRow<>();
 
-    row.setOnMouseClicked(event -> {
-        if (event.getClickCount() == 2 && !row.isEmpty()) {
+        row.setOnMouseClicked(event -> {
+            if (event.getClickCount() == 2 && !row.isEmpty()) {
 
-            String documentName = row.getItem()[0];
+                String documentName = row.getItem()[0];
 
-            String sql =
-                "SELECT d.file_path FROM documents d " +
-                "JOIN clients c ON d.client_id = c.client_id " +
-                "WHERE c.user_id = ? AND d.document_name = ? " +
-                "ORDER BY d.uploaded_at DESC LIMIT 1";
+                String sql =
+                    "SELECT d.file_path FROM documents d " +
+                    "JOIN clients c ON d.client_id = c.client_id " +
+                    "WHERE c.user_id = ? AND d.document_name = ? " +
+                    "ORDER BY d.uploaded_at DESC LIMIT 1";
 
-            try (Connection con = DBConnection.getConnection();
-                 PreparedStatement ps = con.prepareStatement(sql)) {
+                try (Connection con = DBConnection.getConnection();
+                     PreparedStatement ps = con.prepareStatement(sql)) {
 
-                ps.setLong(1, currentUserId);
-                ps.setString(2, documentName);
+                    ps.setLong(1, currentUserId);
+                    ps.setString(2, documentName);
 
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        File file = new File(rs.getString("file_path"));
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
 
-                        if (file.exists() && Desktop.isDesktopSupported()) {
-                            Desktop.getDesktop().open(file);
-                        } else {
-                            showMessage("File Not Found",
-                                "The document could not be opened.");
+                            File file = new File(
+                                rs.getString("file_path")
+                            );
+
+                            if (file.exists()
+                                    && Desktop.isDesktopSupported()) {
+                                Desktop.getDesktop().open(file);
+                            } else {
+                                showMessage(
+                                    "File Not Found",
+                                    "The document could not be opened."
+                                );
+                            }
                         }
                     }
-                }
 
-            } catch (Exception e) {
-                e.printStackTrace();
-                showMessage("Error",
-                    "Could not open the document.");
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    showMessage("Error", "Could not open the document.");
+                }
             }
-        }
+        });
+
+        return row;
     });
 
-    return row;
-});
     Runnable loadDocuments = () -> {
+
         table.getItems().clear();
 
         String sql =
-    "SELECT d.document_name, d.document_type, " +
-    "d.upload_status, d.uploaded_at, " +
-    "d.owner_comment, d.reviewed_at " +
-    "FROM documents d " +
-    "JOIN clients c ON d.client_id = c.client_id " +
-    "WHERE c.user_id = ? " +
-    "ORDER BY d.uploaded_at DESC";
+            "SELECT d.document_name, d.document_type, " +
+            "d.upload_status, d.uploaded_at, " +
+            "d.owner_comment, d.reviewed_at " +
+            "FROM documents d " +
+            "JOIN clients c ON d.client_id = c.client_id " +
+            "WHERE c.user_id = ? " +
+            "ORDER BY d.uploaded_at DESC";
 
         try (Connection con = DBConnection.getConnection()) {
 
             if (con == null) {
-                showMessage("Database Error",
-                    "Could not connect to the database.");
+                showMessage(
+                    "Database Error",
+                    "Could not connect to the database."
+                );
                 return;
             }
 
             try (PreparedStatement ps = con.prepareStatement(sql)) {
+
                 ps.setLong(1, currentUserId);
 
                 try (ResultSet rs = ps.executeQuery()) {
+
                     while (rs.next()) {
+
                         table.getItems().add(new String[]{
-    rs.getString("document_name"),
-    rs.getString("document_type"),
-    rs.getString("upload_status"),
-    rs.getString("uploaded_at"),
-    rs.getString("owner_comment") == null
-        ? "No comment" : rs.getString("owner_comment"),
-    rs.getString("reviewed_at") == null
-        ? "Not reviewed" : rs.getString("reviewed_at")
-});
+                            rs.getString("document_name"),
+                            rs.getString("document_type"),
+                            rs.getString("upload_status"),
+                            rs.getString("uploaded_at"),
+                            rs.getString("owner_comment") == null
+                                ? "No comment"
+                                : rs.getString("owner_comment"),
+                            rs.getString("reviewed_at") == null
+                                ? "Not reviewed"
+                                : rs.getString("reviewed_at")
+                        });
                     }
                 }
             }
@@ -2493,91 +2551,100 @@ table.setRowFactory(tv -> {
             showMessage("Error", "Could not load documents.");
         }
     };
+
     deleteButton.setOnAction(event -> {
 
-    String[] selected = table.getSelectionModel().getSelectedItem();
+        String[] selected =
+            table.getSelectionModel().getSelectedItem();
 
-    if (selected == null) {
-        showMessage("No Selection",
-            "Please select a document to delete.");
-        return;
-    }
-
-    Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-    confirm.setTitle("Delete Document");
-    confirm.setHeaderText("Delete " + selected[0] + "?");
-    confirm.setContentText(
-        "This will permanently delete the selected document."
-    );
-
-    if (confirm.showAndWait().orElse(ButtonType.CANCEL)
-            != ButtonType.OK) {
-        return;
-    }
-
-    String findFile =
-        "SELECT d.document_id, d.file_path " +
-        "FROM documents d " +
-        "JOIN clients c ON d.client_id = c.client_id " +
-        "WHERE c.user_id = ? AND d.document_name = ? " +
-        "ORDER BY d.uploaded_at DESC LIMIT 1";
-
-    try (Connection con = DBConnection.getConnection()) {
-
-        if (con == null) {
-            showMessage("Database Error",
-                "Could not connect to the database.");
+        if (selected == null) {
+            showMessage(
+                "No Selection",
+                "Please select a document to delete."
+            );
             return;
         }
 
-        long documentId;
-        String filePath;
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Delete Document");
+        confirm.setHeaderText("Delete " + selected[0] + "?");
+        confirm.setContentText(
+            "This will permanently delete the selected document."
+        );
 
-        try (PreparedStatement ps = con.prepareStatement(findFile)) {
-            ps.setLong(1, currentUserId);
-            ps.setString(2, selected[0]);
+        if (confirm.showAndWait().orElse(ButtonType.CANCEL)
+                != ButtonType.OK) {
+            return;
+        }
 
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) {
-                    showMessage("Not Found",
-                        "Document record was not found.");
-                    return;
-                }
+        String findFile =
+            "SELECT d.document_id, d.file_path " +
+            "FROM documents d " +
+            "JOIN clients c ON d.client_id = c.client_id " +
+            "WHERE c.user_id = ? AND d.document_name = ? " +
+            "ORDER BY d.uploaded_at DESC LIMIT 1";
 
-                documentId = rs.getLong("document_id");
-                filePath = rs.getString("file_path");
+        try (Connection con = DBConnection.getConnection()) {
+
+            if (con == null) {
+                showMessage(
+                    "Database Error",
+                    "Could not connect to the database."
+                );
+                return;
             }
+
+            long documentId;
+            String filePath;
+
+            try (PreparedStatement ps = con.prepareStatement(findFile)) {
+
+                ps.setLong(1, currentUserId);
+                ps.setString(2, selected[0]);
+
+                try (ResultSet rs = ps.executeQuery()) {
+
+                    if (!rs.next()) {
+                        showMessage(
+                            "Not Found",
+                            "Document record was not found."
+                        );
+                        return;
+                    }
+
+                    documentId = rs.getLong("document_id");
+                    filePath = rs.getString("file_path");
+                }
+            }
+
+            String deleteSQL =
+                "DELETE FROM documents WHERE document_id = ?";
+
+            try (PreparedStatement ps =
+                     con.prepareStatement(deleteSQL)) {
+
+                ps.setLong(1, documentId);
+                ps.executeUpdate();
+            }
+
+            try {
+                Files.deleteIfExists(Paths.get(filePath));
+            } catch (IOException fileError) {
+                fileError.printStackTrace();
+                showMessage(
+                    "Partially Deleted",
+                    "Database record deleted, but the file could not be removed."
+                );
+            }
+
+            showMessage("Success", "Document deleted successfully.");
+            loadDocuments.run();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            showMessage("Delete Error", "Could not delete the document.");
         }
-
-        String deleteSQL =
-            "DELETE FROM documents WHERE document_id = ?";
-
-        try (PreparedStatement ps =
-            con.prepareStatement(deleteSQL)) {
-
-            ps.setLong(1, documentId);
-            ps.executeUpdate();
-        }
-
-        try {
-            Files.deleteIfExists(Paths.get(filePath));
-        } catch (IOException fileError) {
-            fileError.printStackTrace();
-            showMessage("Partially Deleted",
-                "Database record deleted, but the file could not be removed.");
-        }
-
-        showMessage("Success",
-            "Document deleted successfully.");
-
-        loadDocuments.run();
-
-    } catch (SQLException e) {
-        e.printStackTrace();
-        showMessage("Delete Error",
-            "Could not delete the document.");
-    }
-});
+    });
 
     uploadButton.setOnAction(event -> {
 
@@ -2608,13 +2675,17 @@ table.setRowFactory(tv -> {
         }
 
         String documentType;
+
         if (extension.equals(".pdf")) {
             documentType = "PDF";
         } else if (extension.equals(".jpg")
                 || extension.equals(".jpeg")) {
             documentType = "JPG";
-        } else {
+        } else if (extension.equals(".png")) {
             documentType = "PNG";
+        } else {
+            showMessage("Invalid File", "Unsupported document format.");
+            return;
         }
 
         Path folder = Paths.get(
@@ -2622,11 +2693,15 @@ table.setRowFactory(tv -> {
             "TaxManagementDocuments"
         );
 
-        String storedName = UUID.randomUUID().toString() + extension;
+        String storedName =
+            UUID.randomUUID().toString() + extension;
+
         Path destination = folder.resolve(storedName);
 
         try {
+
             Files.createDirectories(folder);
+
             Files.copy(
                 selectedFile.toPath(),
                 destination,
@@ -2640,23 +2715,28 @@ table.setRowFactory(tv -> {
 
                 if (con == null) {
                     Files.deleteIfExists(destination);
-                    showMessage("Database Error",
-                        "Could not connect to the database.");
+                    showMessage(
+                        "Database Error",
+                        "Could not connect to the database."
+                    );
                     return;
                 }
 
                 long clientId;
 
                 try (PreparedStatement ps =
-                    con.prepareStatement(findClient)) {
+                         con.prepareStatement(findClient)) {
 
                     ps.setLong(1, currentUserId);
 
                     try (ResultSet rs = ps.executeQuery()) {
+
                         if (!rs.next()) {
                             Files.deleteIfExists(destination);
-                            showMessage("Error",
-                                "Your client profile was not found.");
+                            showMessage(
+                                "Error",
+                                "Your customer profile was not found."
+                            );
                             return;
                         }
 
@@ -2670,7 +2750,7 @@ table.setRowFactory(tv -> {
                     "VALUES (?, ?, ?, ?)";
 
                 try (PreparedStatement ps =
-                    con.prepareStatement(insert)) {
+                         con.prepareStatement(insert)) {
 
                     ps.setLong(1, clientId);
                     ps.setString(2, originalName);
@@ -2681,15 +2761,12 @@ table.setRowFactory(tv -> {
                 }
             }
 
-            showMessage("Success",
-                "Document uploaded successfully.");
-
+            showMessage("Success", "Document uploaded successfully.");
             loadDocuments.run();
 
         } catch (IOException | SQLException e) {
             e.printStackTrace();
-            showMessage("Upload Error",
-                "Could not upload your document.");
+            showMessage("Upload Error", "Could not upload your document.");
         }
     });
 
@@ -2698,12 +2775,12 @@ table.setRowFactory(tv -> {
     page.setStyle("-fx-background-color: #F1F5F9;");
 
     page.getChildren().addAll(
-    heading,
-    description,
-    uploadButton,
-    deleteButton,
-    table
-);
+        heading,
+        description,
+        uploadButton,
+        deleteButton,
+        table
+    );
 
     VBox.setVgrow(table, Priority.ALWAYS);
 
@@ -2711,9 +2788,13 @@ table.setRowFactory(tv -> {
 
     loadDocuments.run();
 }
+
+
+// ================= ADMIN LOGIN =================
+
 private void showOwnerLogin() {
 
-    Label heading = new Label("SYSTEM OWNER LOGIN");
+    Label heading = new Label("SYSTEM ADMIN LOGIN");
     heading.setStyle(
         "-fx-font-size: 26px;" +
         "-fx-font-weight: bold;" +
@@ -2721,10 +2802,10 @@ private void showOwnerLogin() {
     );
 
     TextField usernameField = new TextField();
-    usernameField.setPromptText("Owner Username");
+    usernameField.setPromptText("Admin Username");
 
     PasswordField passwordField = new PasswordField();
-    passwordField.setPromptText("Owner Password");
+    passwordField.setPromptText("Admin Password");
 
     Button loginButton = new Button("LOGIN");
     Button backButton = new Button("BACK");
@@ -2755,32 +2836,49 @@ private void showOwnerLogin() {
 
         String sql =
             "SELECT user_id, password_hash FROM users " +
-            "WHERE username = ? AND role = 'OWNER' " +
+            "WHERE username = ? AND role = 'ADMIN' " +
             "AND account_status = 'ACTIVE'";
 
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement pst = con.prepareStatement(sql)) {
+        try (Connection con = DBConnection.getConnection()) {
 
-            pst.setString(1, username);
+            if (con == null) {
+                message.setText("Database connection failed.");
+                return;
+            }
 
-            ResultSet rs = pst.executeQuery();
+            try (PreparedStatement pst = con.prepareStatement(sql)) {
 
-            if (rs.next()) {
+                pst.setString(1, username);
 
-                String storedPassword = rs.getString("password_hash");
+                try (ResultSet rs = pst.executeQuery()) {
 
-                if (verifyPassword(password, storedPassword)) {
+                    if (rs.next()) {
 
-                    currentUserId = rs.getLong("user_id");
-System.out.println("CURRENT USER ID: " + currentUserId);
-                    showOwnerDashboard();
+                        String storedPassword =
+                            rs.getString("password_hash");
 
-                } else {
-                    message.setText("Incorrect username or password.");
+                        if (verifyPassword(password, storedPassword)) {
+
+                            currentUserId = rs.getLong("user_id");
+
+                            System.out.println(
+                                "CURRENT USER ID: " + currentUserId
+                            );
+
+                            showOwnerDashboard();
+
+                        } else {
+                            message.setText(
+                                "Incorrect username or password."
+                            );
+                        }
+
+                    } else {
+                        message.setText(
+                            "Incorrect username or password."
+                        );
+                    }
                 }
-
-            } else {
-                message.setText("Incorrect username or password.");
             }
 
         } catch (Exception ex) {
@@ -2791,7 +2889,8 @@ System.out.println("CURRENT USER ID: " + currentUserId);
 
     backButton.setOnAction(e -> showWelcomePage());
 
-    VBox layout = new VBox(18,
+    VBox layout = new VBox(
+        18,
         heading,
         usernameField,
         passwordField,
@@ -2806,18 +2905,17 @@ System.out.println("CURRENT USER ID: " + currentUserId);
 
     Scene scene = new Scene(layout, 900, 600);
     primaryStage.setScene(scene);
+    primaryStage.setTitle("Admin Login");
 }
 
-    
 
+// ================= ADMIN DASHBOARD =================
 
 private void showOwnerDashboard() {
 
     BorderPane root = new BorderPane();
 
     root.setStyle("-fx-background-color: #F1F5F9;");
-
-    // ================= TOP HEADER =================
 
     Label heading = new Label("TAX MANAGEMENT SYSTEM");
 
@@ -2835,17 +2933,13 @@ private void showOwnerDashboard() {
 
     root.setTop(header);
 
-
-    // ================= LEFT SIDEBAR =================
-
     VBox sidebar = new VBox(15);
 
     sidebar.setPadding(new Insets(25));
     sidebar.setPrefWidth(230);
-
     sidebar.setStyle("-fx-background-color: #101F3D;");
 
-    Label menuTitle = new Label("OWNER MENU");
+    Label menuTitle = new Label("ADMIN MENU");
 
     menuTitle.setStyle(
         "-fx-font-size: 20px;" +
@@ -2855,12 +2949,9 @@ private void showOwnerDashboard() {
 
     sidebar.getChildren().add(menuTitle);
 
-
-    // ================= SIDEBAR MENU ITEMS =================
-
     String[] menuItems = {
         "Dashboard",
-        "Manage Clients",
+        "Manage Customers",
         "Manage Documents",
         "Financial Information",
         "Tax Summary",
@@ -2888,7 +2979,7 @@ private void showOwnerDashboard() {
 
                 showOwnerOverview(root);
 
-            } else if (item.equals("Manage Clients")) {
+            } else if (item.equals("Manage Customers")) {
 
                 showOwnerClients(root);
 
@@ -2915,34 +3006,11 @@ private void showOwnerDashboard() {
             } else if (item.equals("Receipts")) {
 
                 showOwnerReceipts(root);
-
-            } else {
-
-                Label page = new Label(item);
-
-                page.setStyle(
-                    "-fx-font-size: 26px;" +
-                    "-fx-font-weight: bold;" +
-                    "-fx-text-fill: #101F3D;"
-                );
-
-                VBox pageContent = new VBox(20, page);
-
-                pageContent.setPadding(new Insets(35));
-
-                pageContent.setStyle(
-                    "-fx-background-color: #F1F5F9;"
-                );
-
-                root.setCenter(pageContent);
             }
         });
 
         sidebar.getChildren().add(button);
     }
-
-
-    // ================= REFRESH DASHBOARD BUTTON =================
 
     Button refreshButton = new Button("REFRESH DASHBOARD");
 
@@ -2955,16 +3023,9 @@ private void showOwnerDashboard() {
         "-fx-padding: 12px;"
     );
 
-    refreshButton.setOnAction(event -> {
-
-        showOwnerOverview(root);
-
-    });
+    refreshButton.setOnAction(event -> showOwnerOverview(root));
 
     sidebar.getChildren().add(refreshButton);
-
-
-    // ================= LOGOUT BUTTON =================
 
     Button logout = new Button("LOGOUT");
 
@@ -2978,43 +3039,29 @@ private void showOwnerDashboard() {
     );
 
     logout.setOnAction(event -> {
-
         currentUserId = -1;
-
         showWelcomePage();
-
     });
 
     sidebar.getChildren().add(logout);
 
-
-    // ================= SET SIDEBAR =================
-
     root.setLeft(sidebar);
 
-
-    // ================= INITIAL OWNER OVERVIEW =================
-
     showOwnerOverview(root);
-
-
-    // ================= DISPLAY WINDOW =================
 
     Scene scene = new Scene(root, 1150, 720);
 
     primaryStage.setScene(scene);
-
-    primaryStage.setTitle("Owner Dashboard");
-
+    primaryStage.setTitle("Admin Dashboard");
     primaryStage.centerOnScreen();
 }
 
 
+// ================= ADMIN DASHBOARD OVERVIEW =================
 
-// OWNER DASHBOARD OVERVIEW
 private void showOwnerOverview(BorderPane root) {
 
-    Label title = new Label("OWNER DASHBOARD");
+    Label title = new Label("ADMIN DASHBOARD");
 
     title.setStyle(
         "-fx-font-size: 30px;" +
@@ -3034,7 +3081,7 @@ private void showOwnerOverview(BorderPane root) {
 
     Label description = new Label(
         "Monitor your tax management operations, " +
-        "manage users and oversee system activities."
+        "manage customers and oversee system activities."
     );
 
     description.setWrapText(true);
@@ -3055,27 +3102,24 @@ private void showOwnerOverview(BorderPane root) {
         "-fx-background-radius: 12;"
     );
 
-    // DATABASE STATISTICS
-    Label clientsValue = new Label("0");
-    Label adminsValue = new Label("0");
+    Label customersValue = new Label("0");
+    Label staffValue = new Label("0");
     Label activeValue = new Label("0");
     Label usersValue = new Label("0");
 
-    try (Connection con = getConnection()) {
+    String sql =
+        "SELECT " +
+        "COUNT(*) FILTER (WHERE role = 'CUSTOMER') AS total_customers, " +
+        "COUNT(*) FILTER (WHERE role = 'STAFF') AS total_staff, " +
+        "COUNT(*) FILTER (WHERE account_status = 'ACTIVE') AS active_users, " +
+        "COUNT(*) AS total_users " +
+        "FROM users";
+
+    try (Connection con = DBConnection.getConnection()) {
 
         if (con == null) {
-            throw new SQLException(
-                "Database connection failed."
-            );
+            throw new SQLException("Database connection failed.");
         }
-
-        String sql =
-            "SELECT " +
-            "COUNT(*) FILTER (WHERE role = 'CLIENT') AS total_clients, " +
-            "COUNT(*) FILTER (WHERE role = 'ADMIN') AS total_admins, " +
-            "COUNT(*) FILTER (WHERE account_status = 'ACTIVE') AS active_users, " +
-            "COUNT(*) AS total_users " +
-            "FROM users";
 
         try (
             PreparedStatement ps = con.prepareStatement(sql);
@@ -3084,12 +3128,12 @@ private void showOwnerOverview(BorderPane root) {
 
             if (rs.next()) {
 
-                clientsValue.setText(
-                    String.valueOf(rs.getInt("total_clients"))
+                customersValue.setText(
+                    String.valueOf(rs.getInt("total_customers"))
                 );
 
-                adminsValue.setText(
-                    String.valueOf(rs.getInt("total_admins"))
+                staffValue.setText(
+                    String.valueOf(rs.getInt("total_staff"))
                 );
 
                 activeValue.setText(
@@ -3106,27 +3150,26 @@ private void showOwnerOverview(BorderPane root) {
 
         e.printStackTrace();
 
-        clientsValue.setText("Error");
-        adminsValue.setText("Error");
+        customersValue.setText("Error");
+        staffValue.setText("Error");
         activeValue.setText("Error");
         usersValue.setText("Error");
     }
 
-    // STATISTICS CARDS
     HBox statistics = new HBox(18);
 
     statistics.getChildren().addAll(
 
         createOwnerStatCard(
-            "TOTAL CLIENTS",
-            clientsValue,
-            "Registered client accounts"
+            "TOTAL CUSTOMERS",
+            customersValue,
+            "Registered customer accounts"
         ),
 
         createOwnerStatCard(
-            "ADMINISTRATORS",
-            adminsValue,
-            "System administrators"
+            "STAFF MEMBERS",
+            staffValue,
+            "System staff accounts"
         ),
 
         createOwnerStatCard(
@@ -3142,7 +3185,6 @@ private void showOwnerOverview(BorderPane root) {
         )
     );
 
-    // MANAGEMENT OVERVIEW
     Label managementTitle = new Label(
         "SYSTEM MANAGEMENT OVERVIEW"
     );
@@ -3156,14 +3198,15 @@ private void showOwnerOverview(BorderPane root) {
     VBox management = new VBox(15);
 
     management.getChildren().addAll(
+
         createOwnerModuleCard(
-            "CLIENT MANAGEMENT",
-            "Register, view and manage client accounts."
+            "CUSTOMER MANAGEMENT",
+            "Register, view and manage customer accounts."
         ),
 
         createOwnerModuleCard(
             "DOCUMENT MANAGEMENT",
-            "Review and manage client tax documents."
+            "Review and manage customer tax documents."
         ),
 
         createOwnerModuleCard(
@@ -3178,7 +3221,7 @@ private void showOwnerOverview(BorderPane root) {
 
         createOwnerModuleCard(
             "INTERVIEWS",
-            "Manage client interviews and appointments."
+            "Manage customer interviews and appointments."
         ),
 
         createOwnerModuleCard(
@@ -3196,10 +3239,7 @@ private void showOwnerOverview(BorderPane root) {
     );
 
     content.setPadding(new Insets(25));
-
-    content.setStyle(
-        "-fx-background-color: #F1F5F9;"
-    );
+    content.setStyle("-fx-background-color: #F1F5F9;");
 
     ScrollPane scrollPane = new ScrollPane(content);
 
@@ -3214,7 +3254,8 @@ private void showOwnerOverview(BorderPane root) {
 }
 
 
-// OWNER STATISTICS CARD
+// ================= ADMIN STATISTICS CARD =================
+
 private VBox createOwnerStatCard(
         String title,
         Label value,
@@ -3248,7 +3289,6 @@ private VBox createOwnerStatCard(
     );
 
     card.setPadding(new Insets(18));
-
     card.setPrefWidth(210);
     card.setMinHeight(145);
 
@@ -3265,7 +3305,8 @@ private VBox createOwnerStatCard(
 }
 
 
-// OWNER MANAGEMENT MODULE CARD
+// ================= ADMIN MANAGEMENT MODULE CARD =================
+
 private VBox createOwnerModuleCard(
         String title,
         String description) {
@@ -3302,21 +3343,24 @@ private VBox createOwnerModuleCard(
 }
 
 
+// ================= ADMIN CUSTOMER AND STAFF MANAGEMENT =================
+
 private void showOwnerClients(BorderPane root) {
 
-    Label heading = new Label("CLIENT AND ADMIN MANAGEMENT");
+    Label heading = new Label("CUSTOMER AND STAFF MANAGEMENT");
+
     heading.setStyle(
         "-fx-font-size: 25px;" +
         "-fx-font-weight: bold;" +
         "-fx-text-fill: #101F3D;"
     );
 
-    // ================= CLIENT TABLE =================
+    // ================= CUSTOMER TABLE =================
 
     TableView<String[]> clientTable = new TableView<>();
 
     TableColumn<String[], String> clientIdCol =
-        new TableColumn<>("Client ID");
+        new TableColumn<>("Customer ID");
     clientIdCol.setCellValueFactory(data ->
         new javafx.beans.property.SimpleStringProperty(data.getValue()[0])
     );
@@ -3346,8 +3390,11 @@ private void showOwnerClients(BorderPane root) {
     );
 
     clientTable.getColumns().addAll(
-        clientIdCol, clientNameCol, clientEmailCol,
-        clientPhoneCol, clientStatusCol
+        clientIdCol,
+        clientNameCol,
+        clientEmailCol,
+        clientPhoneCol,
+        clientStatusCol
     );
 
     clientTable.setColumnResizePolicy(
@@ -3355,10 +3402,9 @@ private void showOwnerClients(BorderPane root) {
     );
 
     TextField clientSearch = new TextField();
-    clientSearch.setPromptText("Search client by name...");
+    clientSearch.setPromptText("Search customer by name...");
     clientSearch.setPrefWidth(250);
 
-    // LOAD CLIENTS
     Runnable loadClients = () -> {
 
         clientTable.getItems().clear();
@@ -3368,11 +3414,11 @@ private void showOwnerClients(BorderPane root) {
             "u.phone, u.account_status " +
             "FROM clients c " +
             "JOIN users u ON c.user_id = u.user_id " +
-            "WHERE u.role = 'CLIENT' " +
+            "WHERE u.role = 'CUSTOMER' " +
             "AND LOWER(u.full_name) LIKE LOWER(?) " +
             "ORDER BY c.client_id DESC";
 
-        try (Connection con = getConnection()) {
+        try (Connection con = DBConnection.getConnection()) {
 
             if (con == null) {
                 throw new SQLException("Database connection failed.");
@@ -3381,7 +3427,8 @@ private void showOwnerClients(BorderPane root) {
             try (PreparedStatement pst = con.prepareStatement(sql)) {
 
                 pst.setString(
-                    1, "%" + clientSearch.getText().trim() + "%"
+                    1,
+                    "%" + clientSearch.getText().trim() + "%"
                 );
 
                 try (ResultSet rs = pst.executeQuery()) {
@@ -3404,7 +3451,7 @@ private void showOwnerClients(BorderPane root) {
 
             new Alert(
                 Alert.AlertType.ERROR,
-                "Error loading clients: " + ex.getMessage()
+                "Error loading customers: " + ex.getMessage()
             ).showAndWait();
         }
     };
@@ -3430,7 +3477,7 @@ private void showOwnerClients(BorderPane root) {
         if (selected == null) {
             new Alert(
                 Alert.AlertType.WARNING,
-                "Please select a client first."
+                "Please select a customer first."
             ).showAndWait();
             return;
         }
@@ -3440,97 +3487,112 @@ private void showOwnerClients(BorderPane root) {
         showOwnerClientProfile(root, clientId);
     });
 
-    // PROMOTE CLIENT TO ADMIN
-    Button promoteButton = new Button("PROMOTE TO ADMIN");
-    
-// ACTIVATE / DEACTIVATE CLIENT
-Button toggleStatusButton = new Button("ACTIVATE / DEACTIVATE");
+    // ================= ACTIVATE / DEACTIVATE CUSTOMER =================
 
-toggleStatusButton.setStyle(
-    "-fx-background-color: #101F3D;" +
-    "-fx-text-fill: white;" +
-    "-fx-font-weight: bold;"
-);
+    Button toggleStatusButton =
+        new Button("ACTIVATE / DEACTIVATE");
 
-toggleStatusButton.setOnAction(e -> {
-
-    String[] selected =
-        clientTable.getSelectionModel().getSelectedItem();
-
-    if (selected == null) {
-        new Alert(
-            Alert.AlertType.WARNING,
-            "Please select a client first."
-        ).showAndWait();
-        return;
-    }
-
-    String currentStatus = selected[4];
-
-    String newStatus = currentStatus.equalsIgnoreCase("ACTIVE")
-            ? "INACTIVE" : "ACTIVE";
-
-    Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-    confirm.setTitle("Change Client Status");
-    confirm.setHeaderText("Change client account status?");
-    confirm.setContentText(
-        selected[1] + " will become " + newStatus + "."
+    toggleStatusButton.setStyle(
+        "-fx-background-color: #101F3D;" +
+        "-fx-text-fill: white;" +
+        "-fx-font-weight: bold;"
     );
 
-    confirm.showAndWait().ifPresent(response -> {
+    toggleStatusButton.setOnAction(e -> {
 
-        if (response == javafx.scene.control.ButtonType.OK) {
+        String[] selected =
+            clientTable.getSelectionModel().getSelectedItem();
 
-            String sql =
-                "UPDATE users SET account_status = ? " +
-                "WHERE user_id = (" +
-                "SELECT user_id FROM clients WHERE client_id = ?) " +
-                "AND role = 'CLIENT' " +
-                "AND EXISTS (" +
-                "SELECT 1 FROM users WHERE user_id = ? AND role = 'OWNER')";
-
-            try (Connection con = getConnection()) {
-
-                if (con == null) {
-                    throw new SQLException("Database connection failed.");
-                }
-
-                try (PreparedStatement pst = con.prepareStatement(sql)) {
-
-                    pst.setString(1, newStatus);
-                    pst.setLong(2, Long.parseLong(selected[0]));
-                    pst.setLong(3, currentUserId);
-
-                    int updated = pst.executeUpdate();
-
-                    if (updated > 0) {
-                        new Alert(
-                            Alert.AlertType.INFORMATION,
-                            selected[1] + " account is now " + newStatus + "."
-                        ).showAndWait();
-
-                        loadClients.run();
-
-                    } else {
-                        new Alert(
-                            Alert.AlertType.WARNING,
-                            "Status update failed. Only the OWNER can do this."
-                        ).showAndWait();
-                    }
-                }
-
-            } catch (SQLException ex) {
-                ex.printStackTrace();
-
-                new Alert(
-                    Alert.AlertType.ERROR,
-                    "Status update error: " + ex.getMessage()
-                ).showAndWait();
-            }
+        if (selected == null) {
+            new Alert(
+                Alert.AlertType.WARNING,
+                "Please select a customer first."
+            ).showAndWait();
+            return;
         }
-    });
-});
 
+        String currentStatus = selected[4];
+
+        String newStatus =
+            currentStatus.equalsIgnoreCase("ACTIVE")
+                ? "INACTIVE"
+                : "ACTIVE";
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+
+        confirm.setTitle("Change Customer Status");
+        confirm.setHeaderText("Change customer account status?");
+        confirm.setContentText(
+            selected[1] + " will become " + newStatus + "."
+        );
+
+        confirm.showAndWait().ifPresent(response -> {
+
+            if (response == ButtonType.OK) {
+
+                String sql =
+                    "UPDATE users SET account_status = ? " +
+                    "WHERE user_id = (" +
+                    "SELECT user_id FROM clients WHERE client_id = ?) " +
+                    "AND role = 'CUSTOMER' " +
+                    "AND EXISTS (" +
+                    "SELECT 1 FROM users WHERE user_id = ? " +
+                    "AND role = 'ADMIN')";
+
+                try (Connection con = DBConnection.getConnection()) {
+
+                    if (con == null) {
+                        throw new SQLException(
+                            "Database connection failed."
+                        );
+                    }
+
+                    try (PreparedStatement pst =
+                             con.prepareStatement(sql)) {
+
+                        pst.setString(1, newStatus);
+                        pst.setLong(
+                            2,
+                            Long.parseLong(selected[0])
+                        );
+                        pst.setLong(3, currentUserId);
+
+                        int updated = pst.executeUpdate();
+
+                        if (updated > 0) {
+
+                            new Alert(
+                                Alert.AlertType.INFORMATION,
+                                selected[1] +
+                                " account is now " + newStatus + "."
+                            ).showAndWait();
+
+                            loadClients.run();
+
+                        } else {
+
+                            new Alert(
+                                Alert.AlertType.WARNING,
+                                "Status update failed. Only ADMIN can do this."
+                            ).showAndWait();
+                        }
+                    }
+
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+
+                    new Alert(
+                        Alert.AlertType.ERROR,
+                        "Status update error: " + ex.getMessage()
+                    ).showAndWait();
+                }
+            }
+        });
+    });
+
+    // ================= PROMOTE CUSTOMER TO STAFF =================
+
+    Button promoteButton = new Button("PROMOTE TO STAFF");
 
     promoteButton.setStyle(
         "-fx-background-color: #D4AF37;" +
@@ -3546,7 +3608,7 @@ toggleStatusButton.setOnAction(e -> {
         if (selected == null) {
             new Alert(
                 Alert.AlertType.WARNING,
-                "Please select a client first."
+                "Please select a customer first."
             ).showAndWait();
             return;
         }
@@ -3554,34 +3616,37 @@ toggleStatusButton.setOnAction(e -> {
         long clientId = Long.parseLong(selected[0]);
 
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle("Promote Client");
-        confirm.setHeaderText("Promote this client to ADMIN?");
+
+        confirm.setTitle("Promote Customer");
+        confirm.setHeaderText("Promote this customer to STAFF?");
         confirm.setContentText(
             "Name: " + selected[1] +
-            "\nThis user will become an administrator."
+            "\nThis user will become a staff member."
         );
 
         confirm.showAndWait().ifPresent(response -> {
 
-            if (response == javafx.scene.control.ButtonType.OK) {
+            if (response == ButtonType.OK) {
 
                 String sql =
-                    "UPDATE users SET role = 'ADMIN' " +
+                    "UPDATE users SET role = 'STAFF' " +
                     "WHERE user_id = (" +
                     "SELECT user_id FROM clients WHERE client_id = ?) " +
-                    "AND role = 'CLIENT' " +
+                    "AND role = 'CUSTOMER' " +
                     "AND EXISTS (" +
                     "SELECT 1 FROM users " +
-                    "WHERE user_id = ? AND role = 'OWNER')";
+                    "WHERE user_id = ? AND role = 'ADMIN')";
 
-                try (Connection con = getConnection()) {
+                try (Connection con = DBConnection.getConnection()) {
 
                     if (con == null) {
-                        throw new SQLException("Database connection failed.");
+                        throw new SQLException(
+                            "Database connection failed."
+                        );
                     }
 
                     try (PreparedStatement pst =
-                            con.prepareStatement(sql)) {
+                             con.prepareStatement(sql)) {
 
                         pst.setLong(1, clientId);
                         pst.setLong(2, currentUserId);
@@ -3592,16 +3657,17 @@ toggleStatusButton.setOnAction(e -> {
 
                             new Alert(
                                 Alert.AlertType.INFORMATION,
-                                selected[1] + " is now an ADMIN."
+                                selected[1] + " is now a STAFF member."
                             ).showAndWait();
 
                             loadClients.run();
-                            
+                           
+
                         } else {
 
                             new Alert(
                                 Alert.AlertType.WARNING,
-                                "Promotion failed. Check your OWNER login and database role constraint."
+                                "Promotion failed. Only ADMIN can promote customers."
                             ).showAndWait();
                         }
                     }
@@ -3619,79 +3685,90 @@ toggleStatusButton.setOnAction(e -> {
     });
 
     HBox clientSearchBar = new HBox(
-        10, clientSearch, searchClientButton, refreshClientsButton
+        10,
+        clientSearch,
+        searchClientButton,
+        refreshClientsButton
     );
 
-   HBox clientActionBar = new HBox(
-    10, viewProfileButton, promoteButton, toggleStatusButton
-);
+    HBox clientActionBar = new HBox(
+        10,
+        viewProfileButton,
+        promoteButton,
+        toggleStatusButton
+    );
 
     VBox clientContent = new VBox(
-        15, clientSearchBar, clientTable, clientActionBar
+        15,
+        clientSearchBar,
+        clientTable,
+        clientActionBar
     );
 
     clientContent.setPadding(new Insets(20));
 
-    // ================= ADMIN TABLE =================
+    // ================= STAFF TABLE =================
 
-    TableView<String[]> adminTable = new TableView<>();
+    TableView<String[]> staffTable = new TableView<>();
 
-    TableColumn<String[], String> adminIdCol =
+    TableColumn<String[], String> staffIdCol =
         new TableColumn<>("User ID");
-    adminIdCol.setCellValueFactory(data ->
+    staffIdCol.setCellValueFactory(data ->
         new javafx.beans.property.SimpleStringProperty(data.getValue()[0])
     );
 
-    TableColumn<String[], String> adminNameCol =
+    TableColumn<String[], String> staffNameCol =
         new TableColumn<>("Full Name");
-    adminNameCol.setCellValueFactory(data ->
+    staffNameCol.setCellValueFactory(data ->
         new javafx.beans.property.SimpleStringProperty(data.getValue()[1])
     );
 
-    TableColumn<String[], String> adminEmailCol =
+    TableColumn<String[], String> staffEmailCol =
         new TableColumn<>("Email");
-    adminEmailCol.setCellValueFactory(data ->
+    staffEmailCol.setCellValueFactory(data ->
         new javafx.beans.property.SimpleStringProperty(data.getValue()[2])
     );
 
-    TableColumn<String[], String> adminPhoneCol =
+    TableColumn<String[], String> staffPhoneCol =
         new TableColumn<>("Phone");
-    adminPhoneCol.setCellValueFactory(data ->
+    staffPhoneCol.setCellValueFactory(data ->
         new javafx.beans.property.SimpleStringProperty(data.getValue()[3])
     );
 
-    TableColumn<String[], String> adminStatusCol =
+    TableColumn<String[], String> staffStatusCol =
         new TableColumn<>("Status");
-    adminStatusCol.setCellValueFactory(data ->
+    staffStatusCol.setCellValueFactory(data ->
         new javafx.beans.property.SimpleStringProperty(data.getValue()[4])
     );
 
-    adminTable.getColumns().addAll(
-        adminIdCol, adminNameCol, adminEmailCol,
-        adminPhoneCol, adminStatusCol
+    staffTable.getColumns().addAll(
+        staffIdCol,
+        staffNameCol,
+        staffEmailCol,
+        staffPhoneCol,
+        staffStatusCol
     );
 
-    adminTable.setColumnResizePolicy(
+    staffTable.setColumnResizePolicy(
         TableView.CONSTRAINED_RESIZE_POLICY
     );
 
-    TextField adminSearch = new TextField();
-    adminSearch.setPromptText("Search administrator by name...");
-    adminSearch.setPrefWidth(250);
+    TextField staffSearch = new TextField();
+    staffSearch.setPromptText("Search staff by name...");
+    staffSearch.setPrefWidth(250);
 
-    // LOAD ADMINISTRATORS
-    Runnable loadAdmins = () -> {
+    Runnable loadStaff = () -> {
 
-        adminTable.getItems().clear();
+        staffTable.getItems().clear();
 
         String sql =
             "SELECT user_id, full_name, email, phone, account_status " +
             "FROM users " +
-            "WHERE role = 'ADMIN' " +
+            "WHERE role = 'STAFF' " +
             "AND LOWER(full_name) LIKE LOWER(?) " +
             "ORDER BY user_id DESC";
 
-        try (Connection con = getConnection()) {
+        try (Connection con = DBConnection.getConnection()) {
 
             if (con == null) {
                 throw new SQLException("Database connection failed.");
@@ -3700,14 +3777,15 @@ toggleStatusButton.setOnAction(e -> {
             try (PreparedStatement pst = con.prepareStatement(sql)) {
 
                 pst.setString(
-                    1, "%" + adminSearch.getText().trim() + "%"
+                    1,
+                    "%" + staffSearch.getText().trim() + "%"
                 );
 
                 try (ResultSet rs = pst.executeQuery()) {
 
                     while (rs.next()) {
 
-                        adminTable.getItems().add(new String[]{
+                        staffTable.getItems().add(new String[]{
                             String.valueOf(rs.getLong("user_id")),
                             rs.getString("full_name"),
                             rs.getString("email"),
@@ -3723,34 +3801,41 @@ toggleStatusButton.setOnAction(e -> {
 
             new Alert(
                 Alert.AlertType.ERROR,
-                "Error loading administrators: " + ex.getMessage()
+                "Error loading staff: " + ex.getMessage()
             ).showAndWait();
         }
     };
 
-    Button searchAdminButton = new Button("SEARCH");
+    Button searchStaffButton = new Button("SEARCH");
 
-    searchAdminButton.setOnAction(e -> loadAdmins.run());
+    searchStaffButton.setOnAction(e -> loadStaff.run());
 
-    Button refreshAdminsButton = new Button("REFRESH");
+    Button refreshStaffButton = new Button("REFRESH");
 
-    refreshAdminsButton.setOnAction(e -> {
-        adminSearch.clear();
-        loadAdmins.run();
+    refreshStaffButton.setOnAction(e -> {
+        staffSearch.clear();
+        loadStaff.run();
     });
 
-    // REMOVE ADMIN ROLE
-    Button demoteButton = new Button("REMOVE ADMIN ROLE");
+    // ================= REMOVE STAFF ROLE =================
+
+    Button demoteButton = new Button("REMOVE STAFF ROLE");
+
+    demoteButton.setStyle(
+        "-fx-background-color: #DC2626;" +
+        "-fx-text-fill: white;" +
+        "-fx-font-weight: bold;"
+    );
 
     demoteButton.setOnAction(e -> {
 
         String[] selected =
-            adminTable.getSelectionModel().getSelectedItem();
+            staffTable.getSelectionModel().getSelectedItem();
 
         if (selected == null) {
             new Alert(
                 Alert.AlertType.WARNING,
-                "Please select an administrator first."
+                "Please select a staff member first."
             ).showAndWait();
             return;
         }
@@ -3758,31 +3843,34 @@ toggleStatusButton.setOnAction(e -> {
         long userId = Long.parseLong(selected[0]);
 
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle("Remove Administrator");
-        confirm.setHeaderText("Remove ADMIN privileges?");
+
+        confirm.setTitle("Remove Staff Role");
+        confirm.setHeaderText("Remove STAFF privileges?");
         confirm.setContentText(
-            selected[1] + " will become a CLIENT again."
+            selected[1] + " will become a CUSTOMER again."
         );
 
         confirm.showAndWait().ifPresent(response -> {
 
-            if (response == javafx.scene.control.ButtonType.OK) {
+            if (response == ButtonType.OK) {
 
                 String sql =
-                    "UPDATE users SET role = 'CLIENT' " +
-                    "WHERE user_id = ? AND role = 'ADMIN' " +
+                    "UPDATE users SET role = 'CUSTOMER' " +
+                    "WHERE user_id = ? AND role = 'STAFF' " +
                     "AND EXISTS (" +
                     "SELECT 1 FROM users " +
-                    "WHERE user_id = ? AND role = 'OWNER')";
+                    "WHERE user_id = ? AND role = 'ADMIN')";
 
-                try (Connection con = getConnection()) {
+                try (Connection con = DBConnection.getConnection()) {
 
                     if (con == null) {
-                        throw new SQLException("Database connection failed.");
+                        throw new SQLException(
+                            "Database connection failed."
+                        );
                     }
 
                     try (PreparedStatement pst =
-                            con.prepareStatement(sql)) {
+                             con.prepareStatement(sql)) {
 
                         pst.setLong(1, userId);
                         pst.setLong(2, currentUserId);
@@ -3793,17 +3881,17 @@ toggleStatusButton.setOnAction(e -> {
 
                             new Alert(
                                 Alert.AlertType.INFORMATION,
-                                selected[1] + " is now a CLIENT."
+                                selected[1] + " is now a CUSTOMER."
                             ).showAndWait();
 
-                            loadAdmins.run();
+                            loadStaff.run();
                             loadClients.run();
 
                         } else {
 
                             new Alert(
                                 Alert.AlertType.WARNING,
-                                "Action failed. Only the OWNER can do this."
+                                "Action failed. Only ADMIN can remove staff privileges."
                             ).showAndWait();
                         }
                     }
@@ -3813,50 +3901,69 @@ toggleStatusButton.setOnAction(e -> {
 
                     new Alert(
                         Alert.AlertType.ERROR,
-                        "Demotion error: " + ex.getMessage()
+                        "Staff role update error: " + ex.getMessage()
                     ).showAndWait();
                 }
             }
         });
     });
 
-    HBox adminSearchBar = new HBox(
-        10, adminSearch, searchAdminButton, refreshAdminsButton
+    HBox staffSearchBar = new HBox(
+        10,
+        staffSearch,
+        searchStaffButton,
+        refreshStaffButton
     );
 
-    HBox adminActionBar = new HBox(10, demoteButton);
-
-    VBox adminContent = new VBox(
-        15, adminSearchBar, adminTable, adminActionBar
+    HBox staffActionBar = new HBox(
+        10,
+        demoteButton
     );
 
-    adminContent.setPadding(new Insets(20));
+    VBox staffContent = new VBox(
+        15,
+        staffSearchBar,
+        staffTable,
+        staffActionBar
+    );
+
+    staffContent.setPadding(new Insets(20));
 
     // ================= TABS =================
 
-    Tab clientsTab = new Tab("CLIENTS", clientContent);
-    clientsTab.setClosable(false);
+    Tab customersTab = new Tab("CUSTOMERS", clientContent);
+    customersTab.setClosable(false);
 
-    Tab adminsTab = new Tab("ADMINISTRATORS", adminContent);
-    adminsTab.setClosable(false);
+    Tab staffTab = new Tab("STAFF MEMBERS", staffContent);
+    staffTab.setClosable(false);
 
-    TabPane tabPane = new TabPane(clientsTab, adminsTab);
+    TabPane tabPane = new TabPane(
+        customersTab,
+        staffTab
+    );
 
-    VBox mainContent = new VBox(15, heading, tabPane);
+    VBox mainContent = new VBox(
+        15,
+        heading,
+        tabPane
+    );
+
     mainContent.setPadding(new Insets(25));
     mainContent.setStyle("-fx-background-color: #F4F6F9;");
 
     root.setCenter(mainContent);
 
     loadClients.run();
-    loadAdmins.run();
+    loadStaff.run();
 }
 
 
+// ================= STAFF CUSTOMER MANAGEMENT =================
 
 private void showAdminClients(BorderPane root) {
 
-    Label heading = new Label("CLIENT MANAGEMENT");
+    Label heading = new Label("CUSTOMER MANAGEMENT");
+
     heading.setStyle(
         "-fx-font-size: 25px;" +
         "-fx-font-weight: bold;" +
@@ -3865,33 +3972,42 @@ private void showAdminClients(BorderPane root) {
 
     TableView<String[]> clientTable = new TableView<>();
 
-    TableColumn<String[], String> idCol = new TableColumn<>("Client ID");
+    TableColumn<String[], String> idCol =
+        new TableColumn<>("Customer ID");
     idCol.setCellValueFactory(data ->
         new javafx.beans.property.SimpleStringProperty(data.getValue()[0])
     );
 
-    TableColumn<String[], String> nameCol = new TableColumn<>("Full Name");
+    TableColumn<String[], String> nameCol =
+        new TableColumn<>("Full Name");
     nameCol.setCellValueFactory(data ->
         new javafx.beans.property.SimpleStringProperty(data.getValue()[1])
     );
 
-    TableColumn<String[], String> emailCol = new TableColumn<>("Email");
+    TableColumn<String[], String> emailCol =
+        new TableColumn<>("Email");
     emailCol.setCellValueFactory(data ->
         new javafx.beans.property.SimpleStringProperty(data.getValue()[2])
     );
 
-    TableColumn<String[], String> phoneCol = new TableColumn<>("Phone");
+    TableColumn<String[], String> phoneCol =
+        new TableColumn<>("Phone");
     phoneCol.setCellValueFactory(data ->
         new javafx.beans.property.SimpleStringProperty(data.getValue()[3])
     );
 
-    TableColumn<String[], String> statusCol = new TableColumn<>("Status");
+    TableColumn<String[], String> statusCol =
+        new TableColumn<>("Status");
     statusCol.setCellValueFactory(data ->
         new javafx.beans.property.SimpleStringProperty(data.getValue()[4])
     );
 
     clientTable.getColumns().addAll(
-        idCol, nameCol, emailCol, phoneCol, statusCol
+        idCol,
+        nameCol,
+        emailCol,
+        phoneCol,
+        statusCol
     );
 
     clientTable.setColumnResizePolicy(
@@ -3899,7 +4015,7 @@ private void showAdminClients(BorderPane root) {
     );
 
     TextField searchField = new TextField();
-    searchField.setPromptText("Search client by name...");
+    searchField.setPromptText("Search customer by name...");
     searchField.setPrefWidth(250);
 
     Runnable loadClients = () -> {
@@ -3911,7 +4027,7 @@ private void showAdminClients(BorderPane root) {
             "u.phone, u.account_status " +
             "FROM clients c " +
             "JOIN users u ON c.user_id = u.user_id " +
-            "WHERE u.role = 'CLIENT' " +
+            "WHERE u.role = 'CUSTOMER' " +
             "AND LOWER(u.full_name) LIKE LOWER(?) " +
             "ORDER BY c.client_id DESC";
 
@@ -3924,12 +4040,14 @@ private void showAdminClients(BorderPane root) {
             try (PreparedStatement pst = con.prepareStatement(sql)) {
 
                 pst.setString(
-                    1, "%" + searchField.getText().trim() + "%"
+                    1,
+                    "%" + searchField.getText().trim() + "%"
                 );
 
                 try (ResultSet rs = pst.executeQuery()) {
 
                     while (rs.next()) {
+
                         clientTable.getItems().add(new String[]{
                             String.valueOf(rs.getLong("client_id")),
                             rs.getString("full_name"),
@@ -3946,21 +4064,24 @@ private void showAdminClients(BorderPane root) {
 
             new Alert(
                 Alert.AlertType.ERROR,
-                "Error loading clients: " + ex.getMessage()
+                "Error loading customers: " + ex.getMessage()
             ).showAndWait();
         }
     };
 
     Button searchButton = new Button("SEARCH");
+
     searchButton.setOnAction(e -> loadClients.run());
 
     Button refreshButton = new Button("REFRESH");
+
     refreshButton.setOnAction(e -> {
         searchField.clear();
         loadClients.run();
     });
 
     Button viewProfileButton = new Button("VIEW FULL PROFILE");
+
     viewProfileButton.setOnAction(e -> {
 
         String[] selected =
@@ -3969,16 +4090,20 @@ private void showAdminClients(BorderPane root) {
         if (selected == null) {
             new Alert(
                 Alert.AlertType.WARNING,
-                "Please select a client first."
+                "Please select a customer first."
             ).showAndWait();
             return;
         }
 
         long clientId = Long.parseLong(selected[0]);
+
         showOwnerClientProfile(root, clientId);
     });
 
-    Button resetPasswordButton = new Button("RESET CLIENT PASSWORD");
+    // ================= RESET CUSTOMER PASSWORD =================
+
+    Button resetPasswordButton =
+        new Button("RESET CUSTOMER PASSWORD");
 
     resetPasswordButton.setOnAction(e -> {
 
@@ -3988,14 +4113,15 @@ private void showAdminClients(BorderPane root) {
         if (selected == null) {
             new Alert(
                 Alert.AlertType.WARNING,
-                "Please select a client first."
+                "Please select a customer first."
             ).showAndWait();
             return;
         }
 
         Dialog<String[]> dialog = new Dialog<>();
 
-        dialog.setTitle("Reset Client Password");
+        dialog.setTitle("Reset Customer Password");
+
         dialog.setHeaderText(
             "Reset password for " + selected[1]
         );
@@ -4029,12 +4155,15 @@ private void showAdminClients(BorderPane root) {
         );
 
         dialog.setResultConverter(button -> {
+
             if (button == resetButtonType) {
+
                 return new String[]{
                     newPasswordField.getText(),
                     confirmPasswordField.getText()
                 };
             }
+
             return null;
         });
 
@@ -4075,9 +4204,16 @@ private void showAdminClients(BorderPane root) {
             "UPDATE users SET password_hash = ? " +
             "WHERE user_id = (" +
             "SELECT user_id FROM clients WHERE client_id = ?" +
-            ") AND role = 'CLIENT'";
+            ") AND role = 'CUSTOMER' " +
+            "AND EXISTS (" +
+            "SELECT 1 FROM users " +
+            "WHERE user_id = ? AND role = 'STAFF')";
 
         try (Connection con = DBConnection.getConnection()) {
+
+            if (con == null) {
+                throw new SQLException("Database connection failed.");
+            }
 
             String hashedPassword = hashPassword(newPassword);
 
@@ -4086,18 +4222,22 @@ private void showAdminClients(BorderPane root) {
 
                 pst.setString(1, hashedPassword);
                 pst.setLong(2, Long.parseLong(selected[0]));
+                pst.setLong(3, currentUserId);
 
                 int updated = pst.executeUpdate();
 
                 if (updated > 0) {
+
                     new Alert(
                         Alert.AlertType.INFORMATION,
-                        "Client password reset successfully."
+                        "Customer password reset successfully."
                     ).showAndWait();
+
                 } else {
+
                     new Alert(
                         Alert.AlertType.ERROR,
-                        "Client password could not be reset."
+                        "Password reset failed. Check your STAFF account."
                     ).showAndWait();
                 }
             }
@@ -4113,15 +4253,24 @@ private void showAdminClients(BorderPane root) {
     });
 
     HBox searchBar = new HBox(
-        10, searchField, searchButton, refreshButton
+        10,
+        searchField,
+        searchButton,
+        refreshButton
     );
 
     HBox actionBar = new HBox(
-        10, viewProfileButton, resetPasswordButton
+        10,
+        viewProfileButton,
+        resetPasswordButton
     );
 
     VBox page = new VBox(
-        15, heading, searchBar, clientTable, actionBar
+        15,
+        heading,
+        searchBar,
+        clientTable,
+        actionBar
     );
 
     page.setPadding(new Insets(25));
@@ -4132,9 +4281,10 @@ private void showAdminClients(BorderPane root) {
     loadClients.run();
 }
 
+
 private void showOwnerClientProfile(BorderPane root, long clientId) {
 
-    Label heading = new Label("FULL CLIENT PROFILE");
+    Label heading = new Label("FULL CUSTOMER PROFILE");
     heading.setStyle(
         "-fx-font-size: 27px;" +
         "-fx-font-weight: bold;" +
@@ -4154,7 +4304,7 @@ private void showOwnerClientProfile(BorderPane root, long clientId) {
         "c.city, c.region, c.tin_number, c.occupation " +
         "FROM clients c " +
         "JOIN users u ON c.user_id = u.user_id " +
-        "WHERE c.client_id = ? AND u.role = 'CLIENT'";
+        "WHERE c.client_id = ? AND u.role = 'CUSTOMER'";
 
     try (Connection con = DBConnection.getConnection();
          PreparedStatement pst = con.prepareStatement(sql)) {
@@ -4166,7 +4316,7 @@ private void showOwnerClientProfile(BorderPane root, long clientId) {
             if (rs.next()) {
 
                 String[][] information = {
-                    {"Client ID", rs.getString("client_id")},
+                    {"Customer ID", rs.getString("client_id")},
                     {"User ID", rs.getString("user_id")},
                     {"Full Name", rs.getString("full_name")},
                     {"Email", rs.getString("email")},
@@ -4185,9 +4335,7 @@ private void showOwnerClientProfile(BorderPane root, long clientId) {
 
                 for (int i = 0; i < information.length; i++) {
 
-                    Label name = new Label(
-                        information[i][0] + ":"
-                    );
+                    Label name = new Label(information[i][0] + ":");
 
                     name.setStyle(
                         "-fx-font-weight: bold;" +
@@ -4213,10 +4361,9 @@ private void showOwnerClientProfile(BorderPane root, long clientId) {
                 }
 
             } else {
-
                 showMessage(
                     "Not Found",
-                    "Client information was not found."
+                    "Customer information was not found."
                 );
                 return;
             }
@@ -4228,19 +4375,17 @@ private void showOwnerClientProfile(BorderPane root, long clientId) {
 
         showMessage(
             "Database Error",
-            "Could not load client profile: " + ex.getMessage()
+            "Could not load customer profile: " + ex.getMessage()
         );
         return;
     }
 
-    Button backButton = new Button("BACK TO CLIENTS");
+    Button backButton = new Button("BACK TO CUSTOMERS");
 
-    backButton.setOnAction(e ->
-        showOwnerClients(root)
-    );
+    backButton.setOnAction(e -> showOwnerClients(root));
 
     Button resetPasswordButton =
-        new Button("RESET CLIENT PASSWORD");
+        new Button("RESET CUSTOMER PASSWORD");
 
     resetPasswordButton.setStyle(
         "-fx-background-color: #D4AF37;" +
@@ -4275,7 +4420,6 @@ private void showOwnerClientProfile(BorderPane root, long clientId) {
     root.setCenter(scroll);
 }
 
-
 private void resetClientPassword(long clientId) {
 
     PasswordField passwordField = new PasswordField();
@@ -4286,7 +4430,7 @@ private void resetClientPassword(long clientId) {
 
     VBox form = new VBox(
         12,
-        new Label("Enter new client password:"),
+        new Label("Enter new customer password:"),
         passwordField,
         new Label("Confirm new password:"),
         confirmField
@@ -4295,8 +4439,8 @@ private void resetClientPassword(long clientId) {
     form.setPadding(new Insets(15));
 
     Dialog<ButtonType> dialog = new Dialog<>();
-    dialog.setTitle("Reset Client Password");
-    dialog.setHeaderText("Create a new client password");
+    dialog.setTitle("Reset Customer Password");
+    dialog.setHeaderText("Create a new customer password");
 
     ButtonType resetButton = new ButtonType(
         "RESET PASSWORD",
@@ -4314,77 +4458,105 @@ private void resetClientPassword(long clientId) {
     if (!result.isPresent() || result.get() != resetButton) {
         return;
     }
-PasswordField ownerPasswordField = new PasswordField();
-ownerPasswordField.setPromptText("Owner password");
 
-Dialog<ButtonType> authDialog = new Dialog<>();
-authDialog.setTitle("Owner Authentication");
-authDialog.setHeaderText("Confirm your owner password");
-
-authDialog.getDialogPane().getButtonTypes().addAll(
-    ButtonType.OK, ButtonType.CANCEL
-);
-
-authDialog.getDialogPane().setContent(ownerPasswordField);
-
-java.util.Optional<ButtonType> authResult =
-    authDialog.showAndWait();
-
-if (!authResult.isPresent() ||
-    authResult.get() != ButtonType.OK) {
-    return;
-}
-
-String ownerPassword = ownerPasswordField.getText();
-String authSQL =
-    "SELECT password_hash FROM users " +
-    "WHERE user_id = ? AND role = 'OWNER'";
-
-try (Connection con = DBConnection.getConnection();
-     PreparedStatement pst = con.prepareStatement(authSQL)) {
-
-    pst.setLong(1, currentUserId);
-
-    ResultSet rs = pst.executeQuery();
-
-    if (!rs.next() ||
-        !verifyPassword(ownerPassword, rs.getString("password_hash"))) {
-
-        showMessage("Authentication Failed",
-                "Incorrect owner password. Reset cancelled.");
-        return;
-    }
-
-} catch (Exception ex) {
-    ex.printStackTrace();
-    showMessage("Error", "Owner authentication failed.");
-    return;
-}
     String password = passwordField.getText();
     String confirm = confirmField.getText();
 
     if (password.isEmpty() || confirm.isEmpty()) {
-        showMessage("Password Error", "Please fill in both password fields.");
+        showMessage(
+            "Password Error",
+            "Please fill in both password fields."
+        );
         return;
     }
 
     if (password.length() < 8) {
-        showMessage("Password Error",
-            "Password must contain at least 8 characters.");
+        showMessage(
+            "Password Error",
+            "Password must contain at least 8 characters."
+        );
         return;
     }
 
     if (!password.equals(confirm)) {
-        showMessage("Password Error", "Passwords do not match.");
+        showMessage(
+            "Password Error",
+            "Passwords do not match."
+        );
         return;
     }
 
+    // ADMIN AUTHENTICATION
+
+    PasswordField adminPasswordField = new PasswordField();
+    adminPasswordField.setPromptText("Admin password");
+
+    Dialog<ButtonType> authDialog = new Dialog<>();
+    authDialog.setTitle("Admin Authentication");
+    authDialog.setHeaderText(
+        "Confirm your administrator password"
+    );
+
+    authDialog.getDialogPane().getButtonTypes().addAll(
+        ButtonType.OK,
+        ButtonType.CANCEL
+    );
+
+    authDialog.getDialogPane().setContent(adminPasswordField);
+
+    java.util.Optional<ButtonType> authResult =
+        authDialog.showAndWait();
+
+    if (!authResult.isPresent() ||
+        authResult.get() != ButtonType.OK) {
+        return;
+    }
+
+    String adminPassword = adminPasswordField.getText();
+
+    String authSQL =
+        "SELECT password_hash FROM users " +
+        "WHERE user_id = ? AND role = 'ADMIN'";
+
+    try (Connection con = DBConnection.getConnection();
+         PreparedStatement pst = con.prepareStatement(authSQL)) {
+
+        pst.setLong(1, currentUserId);
+
+        try (ResultSet rs = pst.executeQuery()) {
+
+            if (!rs.next() ||
+                !verifyPassword(
+                    adminPassword,
+                    rs.getString("password_hash")
+                )) {
+
+                showMessage(
+                    "Authentication Failed",
+                    "Incorrect administrator password. Reset cancelled."
+                );
+                return;
+            }
+        }
+
+    } catch (Exception ex) {
+        ex.printStackTrace();
+        showMessage(
+            "Error",
+            "Admin authentication failed."
+        );
+        return;
+    }
+
+    // UPDATE CUSTOMER PASSWORD
+
     String sql =
-    "UPDATE users SET password_hash = ? " +
-    "WHERE user_id = (" +
-    "SELECT c.user_id FROM clients c " +
-    "JOIN users u ON c.user_id = u.user_id " +
-    "WHERE c.client_id = ? AND u.role = 'CLIENT')";
+        "UPDATE users SET password_hash = ? " +
+        "WHERE user_id = (" +
+        "SELECT c.user_id FROM clients c " +
+        "JOIN users u ON c.user_id = u.user_id " +
+        "WHERE c.client_id = ? AND u.role = 'CUSTOMER')";
+
     try (Connection con = DBConnection.getConnection();
          PreparedStatement pst = con.prepareStatement(sql)) {
 
@@ -4396,23 +4568,28 @@ try (Connection con = DBConnection.getConnection();
         if (updated > 0) {
             showMessage(
                 "Success",
-                "Client password has been reset successfully."
+                "Customer password has been reset successfully."
             );
         } else {
-            showMessage("Error", "Client account was not found.");
+            showMessage(
+                "Error",
+                "Customer account was not found."
+            );
         }
 
     } catch (Exception ex) {
         ex.printStackTrace();
-        showMessage("Database Error", "Could not reset client password.");
+        showMessage(
+            "Database Error",
+            "Could not reset customer password."
+        );
     }
 }
 
 
 
-private void showOwnerDocuments(BorderPane root) {
 
-    // ================= PAGE HEADING =================
+private void showOwnerDocuments(BorderPane root) {
 
     Label heading = new Label("DOCUMENT MANAGEMENT");
     heading.setStyle(
@@ -4422,21 +4599,16 @@ private void showOwnerDocuments(BorderPane root) {
     );
 
     Label description = new Label(
-        "Review, approve and manage documents submitted by clients."
+        "Review, approve and manage documents submitted by customers."
     );
-
     description.setStyle(
         "-fx-font-size: 14px;" +
         "-fx-text-fill: #64748B;"
     );
 
-    // ================= SEARCH FIELD =================
-
     TextField searchField = new TextField();
-    searchField.setPromptText("Search by client or document name...");
+    searchField.setPromptText("Search by customer or document name...");
     searchField.setPrefWidth(300);
-
-    // ================= DOCUMENT TABLE =================
 
     TableView<String[]> table = new TableView<>();
 
@@ -4447,7 +4619,7 @@ private void showOwnerDocuments(BorderPane root) {
     );
 
     TableColumn<String[], String> clientColumn =
-        new TableColumn<>("Client Name");
+        new TableColumn<>("Customer Name");
     clientColumn.setCellValueFactory(data ->
         new javafx.beans.property.SimpleStringProperty(data.getValue()[1])
     );
@@ -4477,7 +4649,7 @@ private void showOwnerDocuments(BorderPane root) {
     );
 
     TableColumn<String[], String> commentColumn =
-        new TableColumn<>("Owner Comment");
+        new TableColumn<>("Admin Comment");
     commentColumn.setCellValueFactory(data ->
         new javafx.beans.property.SimpleStringProperty(data.getValue()[6])
     );
@@ -4496,7 +4668,7 @@ private void showOwnerDocuments(BorderPane root) {
         TableView.CONSTRAINED_RESIZE_POLICY
     );
 
-    // ================= LOAD DOCUMENTS =================
+    // LOAD DOCUMENTS
 
     Runnable loadDocuments = () -> {
 
@@ -4509,8 +4681,9 @@ private void showOwnerDocuments(BorderPane root) {
             "FROM documents d " +
             "JOIN clients c ON d.client_id = c.client_id " +
             "JOIN users u ON c.user_id = u.user_id " +
-            "WHERE LOWER(u.full_name) LIKE ? " +
-            "OR LOWER(d.document_name) LIKE ? " +
+            "WHERE u.role = 'CUSTOMER' AND (" +
+            "LOWER(u.full_name) LIKE ? " +
+            "OR LOWER(d.document_name) LIKE ?) " +
             "ORDER BY d.uploaded_at DESC";
 
         try (Connection con = getConnection()) {
@@ -4559,24 +4732,20 @@ private void showOwnerDocuments(BorderPane root) {
         }
     };
 
-    // ================= SEARCH BUTTON =================
+    // SEARCH
 
     Button searchButton = new Button("SEARCH");
+    searchButton.setOnAction(event -> loadDocuments.run());
 
-    searchButton.setOnAction(event -> {
-        loadDocuments.run();
-    });
-
-    // ================= REFRESH BUTTON =================
+    // REFRESH
 
     Button refreshButton = new Button("REFRESH");
-
     refreshButton.setOnAction(event -> {
         searchField.clear();
         loadDocuments.run();
     });
 
-    // ================= OPEN DOCUMENT BUTTON =================
+    // OPEN DOCUMENT
 
     Button openButton = new Button("OPEN DOCUMENT");
 
@@ -4638,7 +4807,7 @@ private void showOwnerDocuments(BorderPane root) {
         }
     });
 
-    // ================= APPROVE BUTTON =================
+    // APPROVE DOCUMENT
 
     Button approveButton = new Button("APPROVE");
 
@@ -4720,7 +4889,7 @@ private void showOwnerDocuments(BorderPane root) {
         }
     });
 
-    // ================= REJECT BUTTON =================
+    // REJECT DOCUMENT
 
     Button rejectButton = new Button("REJECT");
 
@@ -4797,7 +4966,7 @@ private void showOwnerDocuments(BorderPane root) {
         });
     });
 
-    // ================= PAGE LAYOUT =================
+    // PAGE LAYOUT
 
     HBox searchRow = new HBox(
         10,
@@ -4835,28 +5004,33 @@ private void showOwnerDocuments(BorderPane root) {
 private void showOwnerTaxSummary(BorderPane root) {
 
     Label heading = new Label("TAX SUMMARY MANAGEMENT");
-    heading.setStyle("-fx-font-size: 27px; -fx-font-weight: bold; -fx-text-fill: #101F3D;");
+    heading.setStyle(
+        "-fx-font-size: 27px;" +
+        "-fx-font-weight: bold;" +
+        "-fx-text-fill: #101F3D;"
+    );
 
     TextField searchField = new TextField();
-    searchField.setPromptText("Search client name...");
+    searchField.setPromptText("Search customer name...");
     searchField.setPrefWidth(250);
 
     TableView<String[]> table = new TableView<>();
 
     String[] titles = {
-    "ID",
-    "Client",
-    "Year",
-    "Total Income",
-    "Taxable Income",
-    "Tax Amount",
-    "Status",
-    "Comment",
-    "Payment ID",
-    "Payment Status"
-};
+        "ID",
+        "Customer",
+        "Year",
+        "Total Income",
+        "Taxable Income",
+        "Tax Amount",
+        "Status",
+        "Admin Comment",
+        "Payment ID",
+        "Payment Status"
+    };
 
     for (int i = 0; i < titles.length; i++) {
+
         final int index = i;
 
         TableColumn<String[], String> col =
@@ -4871,30 +5045,33 @@ private void showOwnerTaxSummary(BorderPane root) {
         table.getColumns().add(col);
     }
 
-    table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+    table.setColumnResizePolicy(
+        TableView.CONSTRAINED_RESIZE_POLICY
+    );
 
     // LOAD SUMMARIES
+
     Runnable loadSummaries = () -> {
 
         table.getItems().clear();
 
-        
-String sql =
-    "SELECT ts.summary_id, u.full_name, ts.tax_year, " +
-    "ts.total_income, ts.taxable_income, ts.tax_amount, " +
-    "ts.tax_status, ts.owner_comment, " +
-    "p.payment_id, p.payment_status " +
-    "FROM tax_summaries ts " +
-    "JOIN clients c ON ts.client_id = c.client_id " +
-    "JOIN users u ON c.user_id = u.user_id " +
-    "LEFT JOIN LATERAL ( " +
-    "    SELECT payment_id, payment_status " +
-    "    FROM payments " +
-    "    WHERE summary_id = ts.summary_id " +
-    "    ORDER BY payment_id DESC LIMIT 1 " +
-    ") p ON TRUE " +
-    "WHERE LOWER(u.full_name) LIKE ? " +
-    "ORDER BY ts.prepared_at DESC";
+        String sql =
+            "SELECT ts.summary_id, u.full_name, ts.tax_year, " +
+            "ts.total_income, ts.taxable_income, ts.tax_amount, " +
+            "ts.tax_status, ts.owner_comment, " +
+            "p.payment_id, p.payment_status " +
+            "FROM tax_summaries ts " +
+            "JOIN clients c ON ts.client_id = c.client_id " +
+            "JOIN users u ON c.user_id = u.user_id " +
+            "LEFT JOIN LATERAL ( " +
+            "    SELECT payment_id, payment_status " +
+            "    FROM payments " +
+            "    WHERE summary_id = ts.summary_id " +
+            "    ORDER BY payment_id DESC LIMIT 1 " +
+            ") p ON TRUE " +
+            "WHERE u.role = 'CUSTOMER' " +
+            "AND LOWER(u.full_name) LIKE ? " +
+            "ORDER BY ts.prepared_at DESC";
 
         try (Connection con = getConnection()) {
 
@@ -4904,31 +5081,43 @@ String sql =
 
             try (PreparedStatement ps = con.prepareStatement(sql)) {
 
-                ps.setString(1,
-                    "%" + searchField.getText().trim().toLowerCase() + "%");
+                ps.setString(
+                    1,
+                    "%" + searchField.getText().trim().toLowerCase() + "%"
+                );
 
                 try (ResultSet rs = ps.executeQuery()) {
 
                     while (rs.next()) {
 
                         table.getItems().add(new String[] {
-    String.valueOf(rs.getLong("summary_id")),
-    rs.getString("full_name"),
-    String.valueOf(rs.getInt("tax_year")),
-    rs.getString("total_income"),
-    rs.getString("taxable_income"),
-    rs.getString("tax_amount"),
-    rs.getString("tax_status"),
-    rs.getString("owner_comment") == null
-        ? "No comment"
-        : rs.getString("owner_comment"),
-    rs.getString("payment_id") == null
-        ? "Not generated"
-        : rs.getString("payment_id"),
-    rs.getString("payment_status") == null
-        ? "Not created"
-        : rs.getString("payment_status")
-});
+
+                            String.valueOf(rs.getLong("summary_id")),
+
+                            rs.getString("full_name"),
+
+                            String.valueOf(rs.getInt("tax_year")),
+
+                            rs.getString("total_income"),
+
+                            rs.getString("taxable_income"),
+
+                            rs.getString("tax_amount"),
+
+                            rs.getString("tax_status"),
+
+                            rs.getString("owner_comment") == null
+                                ? "No comment"
+                                : rs.getString("owner_comment"),
+
+                            rs.getString("payment_id") == null
+                                ? "Not generated"
+                                : rs.getString("payment_id"),
+
+                            rs.getString("payment_status") == null
+                                ? "Not created"
+                                : rs.getString("payment_status")
+                        });
                     }
                 }
             }
@@ -4939,8 +5128,12 @@ String sql =
         }
     };
 
+    // SEARCH
+
     Button searchButton = new Button("SEARCH");
     searchButton.setOnAction(event -> loadSummaries.run());
+
+    // REFRESH
 
     Button refreshButton = new Button("REFRESH");
     refreshButton.setOnAction(event -> {
@@ -4949,246 +5142,289 @@ String sql =
     });
 
     // APPROVE
+
     Button approveButton = new Button("APPROVE");
+
     approveButton.setStyle(
-        "-fx-background-color: #15803D; -fx-text-fill: white;"
+        "-fx-background-color: #15803D;" +
+        "-fx-text-fill: white;"
     );
 
-    
-approveButton.setOnAction(event -> {
+    approveButton.setOnAction(event -> {
 
-    String[] selected = table.getSelectionModel().getSelectedItem();
+        String[] selected =
+            table.getSelectionModel().getSelectedItem();
 
-    if (selected == null) {
-        showMessage("Selection", "Select a tax summary first.");
-        return;
-    }
-
-    if (!selected[6].equals("PENDING")) {
-        showMessage("Status", "Only pending summaries can be approved.");
-        return;
-    }
-
-    String paymentId = "";
-
-    try (Connection con = getConnection()) {
-
-        if (con == null) {
-            throw new SQLException("Database connection failed.");
+        if (selected == null) {
+            showMessage("Selection",
+                "Select a tax summary first.");
+            return;
         }
 
-        con.setAutoCommit(false);
+        if (!selected[6].equals("PENDING")) {
+            showMessage("Status",
+                "Only pending summaries can be approved.");
+            return;
+        }
 
-        try {
+        String paymentId = "";
 
-            // 1. Get tax summary and lock its row
-            String checkSql =
-                "SELECT ts.tax_amount, ts.client_id, ts.tax_status, " +
-                "c.tin_number " +
-                "FROM tax_summaries ts " +
-                "JOIN clients c ON ts.client_id = c.client_id " +
-                "WHERE ts.summary_id = ? FOR UPDATE OF ts";
+        try (Connection con = getConnection()) {
 
-            java.math.BigDecimal taxAmount;
-            long clientId;
-            String tinNumber;
-
-            try (PreparedStatement ps = con.prepareStatement(checkSql)) {
-
-                ps.setLong(1, Long.parseLong(selected[0]));
-
-                try (ResultSet rs = ps.executeQuery()) {
-
-                    if (!rs.next()) {
-                        throw new SQLException("Tax summary not found.");
-                    }
-
-                    if (!"PENDING".equals(rs.getString("tax_status"))) {
-                        throw new SQLException(
-                            "This tax summary is no longer pending."
-                        );
-                    }
-
-                    taxAmount = rs.getBigDecimal("tax_amount");
-                    clientId = rs.getLong("client_id");
-                    tinNumber = rs.getString("tin_number");
-                }
+            if (con == null) {
+                throw new SQLException("Database connection failed.");
             }
 
-            if (taxAmount == null || taxAmount.signum() <= 0) {
-                throw new SQLException(
-                    "Tax amount must be greater than zero to create a payment."
-                );
-            }
+            con.setAutoCommit(false);
 
-            // 2. Approve tax summary
-            String approveSql =
-                "UPDATE tax_summaries " +
-                "SET tax_status = 'APPROVED', " +
-                "approved_at = CURRENT_TIMESTAMP " +
-                "WHERE summary_id = ? AND tax_status = 'PENDING'";
+            try {
 
-            try (PreparedStatement ps = con.prepareStatement(approveSql)) {
+                // GET SUMMARY AND LOCK ITS ROW
 
-                ps.setLong(1, Long.parseLong(selected[0]));
+                String checkSql =
+                    "SELECT ts.tax_amount, ts.client_id, ts.tax_status, " +
+                    "c.tin_number " +
+                    "FROM tax_summaries ts " +
+                    "JOIN clients c ON ts.client_id = c.client_id " +
+                    "WHERE ts.summary_id = ? FOR UPDATE OF ts";
 
-                if (ps.executeUpdate() == 0) {
-                    throw new SQLException("Tax summary approval failed.");
-                }
-            }
-
-            // 3. Check whether a payment already exists
-            String checkPaymentSql =
-                "SELECT payment_id FROM payments " +
-                "WHERE summary_id = ? " +
-                "ORDER BY payment_id DESC LIMIT 1";
-
-            try (PreparedStatement ps =
-                    con.prepareStatement(checkPaymentSql)) {
-
-                ps.setLong(1, Long.parseLong(selected[0]));
-
-                try (ResultSet rs = ps.executeQuery()) {
-
-                    if (rs.next()) {
-                        paymentId = rs.getString("payment_id");
-                    }
-                }
-            }
-
-            // 4. Create payment if it does not already exist
-            if (paymentId.isEmpty()) {
-
-                String insertPaymentSql =
-                    "INSERT INTO payments " +
-                    "(summary_id, client_id, amount, payment_method, " +
-                    "payment_status, tin_number) " +
-                    "VALUES (?, ?, ?, NULL, 'PENDING', ?) " +
-                    "RETURNING payment_id";
+                java.math.BigDecimal taxAmount;
+                long clientId;
+                String tinNumber;
 
                 try (PreparedStatement ps =
-                        con.prepareStatement(insertPaymentSql)) {
+                    con.prepareStatement(checkSql)) {
 
                     ps.setLong(1, Long.parseLong(selected[0]));
-                    ps.setLong(2, clientId);
-                    ps.setBigDecimal(3, taxAmount);
 
-                    if (tinNumber == null) {
-                        ps.setNull(4, java.sql.Types.VARCHAR);
-                    } else {
-                        ps.setString(4, tinNumber);
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (!rs.next()) {
+                            throw new SQLException(
+                                "Tax summary not found."
+                            );
+                        }
+
+                        if (!"PENDING".equals(rs.getString("tax_status"))) {
+                            throw new SQLException(
+                                "This tax summary is no longer pending."
+                            );
+                        }
+
+                        taxAmount = rs.getBigDecimal("tax_amount");
+                        clientId = rs.getLong("client_id");
+                        tinNumber = rs.getString("tin_number");
                     }
+                }
+
+                if (taxAmount == null || taxAmount.signum() <= 0) {
+                    throw new SQLException(
+                        "Tax amount must be greater than zero to create a payment."
+                    );
+                }
+
+                // APPROVE TAX SUMMARY
+
+                String approveSql =
+                    "UPDATE tax_summaries " +
+                    "SET tax_status = 'APPROVED', " +
+                    "approved_at = CURRENT_TIMESTAMP " +
+                    "WHERE summary_id = ? AND tax_status = 'PENDING'";
+
+                try (PreparedStatement ps =
+                    con.prepareStatement(approveSql)) {
+
+                    ps.setLong(1, Long.parseLong(selected[0]));
+
+                    if (ps.executeUpdate() == 0) {
+                        throw new SQLException(
+                            "Tax summary approval failed."
+                        );
+                    }
+                }
+
+                // CHECK EXISTING PAYMENT
+
+                String checkPaymentSql =
+                    "SELECT payment_id FROM payments " +
+                    "WHERE summary_id = ? " +
+                    "ORDER BY payment_id DESC LIMIT 1";
+
+                try (PreparedStatement ps =
+                    con.prepareStatement(checkPaymentSql)) {
+
+                    ps.setLong(1, Long.parseLong(selected[0]));
 
                     try (ResultSet rs = ps.executeQuery()) {
 
                         if (rs.next()) {
                             paymentId = rs.getString("payment_id");
-                        } else {
-                            throw new SQLException(
-                                "Could not generate Payment ID."
-                            );
                         }
                     }
                 }
+
+                // CREATE PAYMENT IF IT DOES NOT EXIST
+
+                if (paymentId == null || paymentId.isEmpty()) {
+
+                    String insertPaymentSql =
+                        "INSERT INTO payments " +
+                        "(summary_id, client_id, amount, payment_method, " +
+                        "payment_status, tin_number) " +
+                        "VALUES (?, ?, ?, NULL, 'PENDING', ?) " +
+                        "RETURNING payment_id";
+
+                    try (PreparedStatement ps =
+                        con.prepareStatement(insertPaymentSql)) {
+
+                        ps.setLong(1, Long.parseLong(selected[0]));
+                        ps.setLong(2, clientId);
+                        ps.setBigDecimal(3, taxAmount);
+
+                        if (tinNumber == null) {
+                            ps.setNull(4, java.sql.Types.VARCHAR);
+                        } else {
+                            ps.setString(4, tinNumber);
+                        }
+
+                        try (ResultSet rs = ps.executeQuery()) {
+
+                            if (rs.next()) {
+                                paymentId = rs.getString("payment_id");
+                            } else {
+                                throw new SQLException(
+                                    "Could not generate Payment ID."
+                                );
+                            }
+                        }
+                    }
+                }
+
+                con.commit();
+
+                showMessage(
+                    "Success",
+                    "Tax summary approved successfully!\n" +
+                    "Payment ID: " + paymentId +
+                    "\nPayment Status: PENDING"
+                );
+
+                loadSummaries.run();
+
+            } catch (Exception e) {
+
+                con.rollback();
+                throw e;
+
+            } finally {
+                con.setAutoCommit(true);
             }
-
-            // 5. Save all changes
-            con.commit();
-
-            showMessage(
-                "Success",
-                "Tax summary approved successfully!\n" +
-                "Payment ID: " + paymentId +
-                "\nPayment Status: PENDING"
-            );
-
-            loadSummaries.run();
 
         } catch (Exception e) {
 
-            con.rollback();
-
-            throw e;
-
-        } finally {
-            con.setAutoCommit(true);
+            e.printStackTrace();
+            showMessage("Approval Error", e.getMessage());
         }
+    });
 
-    } catch (Exception e) {
+    // REJECT
 
-        e.printStackTrace();
+    Button rejectButton = new Button("REJECT");
 
-        showMessage("Approval Error", e.getMessage());
-    }
-});
+    rejectButton.setStyle(
+        "-fx-background-color: #DC2626;" +
+        "-fx-text-fill: white;"
+    );
 
-// REJECT
-Button rejectButton = new Button("REJECT");
+    rejectButton.setOnAction(event -> {
 
-rejectButton.setStyle(
-    "-fx-background-color: #DC2626; -fx-text-fill: white;"
-);
+        String[] selected =
+            table.getSelectionModel().getSelectedItem();
 
-rejectButton.setOnAction(event -> {
-
-    String[] selected = table.getSelectionModel().getSelectedItem();
-
-    if (selected == null) {
-        showMessage("Selection", "Select a tax summary first.");
-        return;
-    }
-
-    if (!selected[6].equals("PENDING")) {
-        showMessage("Status", "Only pending summaries can be rejected.");
-        return;
-    }
-
-    TextInputDialog dialog = new TextInputDialog();
-    dialog.setTitle("Reject Tax Summary");
-    dialog.setHeaderText("Enter rejection reason:");
-
-    dialog.showAndWait().ifPresent(reason -> {
-
-        if (reason.trim().isEmpty()) {
-            showMessage("Missing Reason", "Enter a rejection reason.");
+        if (selected == null) {
+            showMessage("Selection",
+                "Select a tax summary first.");
             return;
         }
 
-        String sql =
-            "UPDATE tax_summaries SET tax_status = 'REJECTED', " +
-            "owner_comment = ? " +
-            "WHERE summary_id = ? AND tax_status = 'PENDING'";
+        if (!selected[6].equals("PENDING")) {
+            showMessage("Status",
+                "Only pending summaries can be rejected.");
+            return;
+        }
 
-        try (Connection con = getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        TextInputDialog dialog = new TextInputDialog();
 
-            ps.setString(1, reason.trim());
-            ps.setLong(2, Long.parseLong(selected[0]));
+        dialog.setTitle("Reject Tax Summary");
+        dialog.setHeaderText("Enter rejection reason:");
 
-            int updated = ps.executeUpdate();
+        dialog.showAndWait().ifPresent(reason -> {
 
-            if (updated > 0) {
-                showMessage("Success", "Tax summary rejected.");
+            if (reason.trim().isEmpty()) {
+                showMessage("Missing Reason",
+                    "Enter a rejection reason.");
+                return;
             }
 
-            loadSummaries.run();
+            String sql =
+                "UPDATE tax_summaries SET tax_status = 'REJECTED', " +
+                "owner_comment = ? " +
+                "WHERE summary_id = ? AND tax_status = 'PENDING'";
 
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showMessage("Rejection Error", e.getMessage());
-        }
+            try (Connection con = getConnection();
+                 PreparedStatement ps = con.prepareStatement(sql)) {
+
+                ps.setString(1, reason.trim());
+                ps.setLong(2, Long.parseLong(selected[0]));
+
+                int updated = ps.executeUpdate();
+
+                if (updated > 0) {
+                    showMessage("Success",
+                        "Tax summary rejected.");
+                } else {
+                    showMessage("Not Updated",
+                        "The tax summary status has changed.");
+                }
+
+                loadSummaries.run();
+
+            } catch (SQLException e) {
+                e.printStackTrace();
+                showMessage("Rejection Error", e.getMessage());
+            }
+        });
     });
-});
 
+    // NEW TAX SUMMARY
 
-    // NEW SUMMARY BUTTON
     Button newButton = new Button("NEW TAX SUMMARY");
-    newButton.setOnAction(event -> showOwnerTaxSummaryForm(root));
+    newButton.setOnAction(event ->
+        showOwnerTaxSummaryForm(root)
+    );
 
-    HBox searchRow = new HBox(10, searchField, searchButton, refreshButton);
-    HBox actionRow = new HBox(12, newButton, approveButton, rejectButton);
+    HBox searchRow = new HBox(
+        10,
+        searchField,
+        searchButton,
+        refreshButton
+    );
 
-    VBox page = new VBox(18, heading, searchRow, actionRow, table);
+    HBox actionRow = new HBox(
+        12,
+        newButton,
+        approveButton,
+        rejectButton
+    );
+
+    VBox page = new VBox(
+        18,
+        heading,
+        searchRow,
+        actionRow,
+        table
+    );
+
     page.setPadding(new Insets(25));
     page.setStyle("-fx-background-color: #F1F5F9;");
 
@@ -5209,15 +5445,16 @@ private void showOwnerTaxSummaryForm(BorderPane root) {
     );
 
     ComboBox<String> clientBox = new ComboBox<>();
-    clientBox.setPromptText("Select client");
+    clientBox.setPromptText("Select customer");
     clientBox.setPrefWidth(350);
 
-    // Load clients
+    // LOAD CUSTOMERS
+
     String clientSql =
         "SELECT c.client_id, u.full_name " +
         "FROM clients c " +
         "JOIN users u ON c.user_id = u.user_id " +
-        "WHERE u.role = 'CLIENT' " +
+        "WHERE u.role = 'CUSTOMER' " +
         "ORDER BY u.full_name";
 
     try (Connection con = getConnection()) {
@@ -5230,6 +5467,7 @@ private void showOwnerTaxSummaryForm(BorderPane root) {
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
+
                 clientBox.getItems().add(
                     rs.getLong("client_id") + " - " +
                     rs.getString("full_name")
@@ -5255,10 +5493,11 @@ private void showOwnerTaxSummaryForm(BorderPane root) {
     taxAmountField.setPromptText("Tax amount");
 
     TextArea commentField = new TextArea();
-    commentField.setPromptText("Owner comment...");
+    commentField.setPromptText("Admin comment...");
     commentField.setPrefRowCount(3);
 
     Button saveButton = new Button("SAVE TAX SUMMARY");
+
     saveButton.setStyle(
         "-fx-background-color: #101F3D;" +
         "-fx-text-fill: white;" +
@@ -5266,7 +5505,12 @@ private void showOwnerTaxSummaryForm(BorderPane root) {
     );
 
     Button backButton = new Button("BACK");
-    backButton.setOnAction(event -> showOwnerTaxSummary(root));
+
+    backButton.setOnAction(event ->
+        showOwnerTaxSummary(root)
+    );
+
+    // SAVE TAX SUMMARY
 
     saveButton.setOnAction(event -> {
 
@@ -5278,8 +5522,10 @@ private void showOwnerTaxSummaryForm(BorderPane root) {
                 taxableIncomeField.getText().trim().isEmpty() ||
                 taxAmountField.getText().trim().isEmpty()) {
 
-                showMessage("Missing Information",
-                    "Complete all required fields.");
+                showMessage(
+                    "Missing Information",
+                    "Complete all required fields."
+                );
                 return;
             }
 
@@ -5287,16 +5533,24 @@ private void showOwnerTaxSummaryForm(BorderPane root) {
                 clientBox.getValue().split(" - ")[0]
             );
 
-            int year = Integer.parseInt(yearField.getText().trim());
+            int year = Integer.parseInt(
+                yearField.getText().trim()
+            );
 
             java.math.BigDecimal total =
-                new java.math.BigDecimal(totalIncomeField.getText().trim());
+                new java.math.BigDecimal(
+                    totalIncomeField.getText().trim()
+                );
 
             java.math.BigDecimal taxable =
-                new java.math.BigDecimal(taxableIncomeField.getText().trim());
+                new java.math.BigDecimal(
+                    taxableIncomeField.getText().trim()
+                );
 
             java.math.BigDecimal tax =
-                new java.math.BigDecimal(taxAmountField.getText().trim());
+                new java.math.BigDecimal(
+                    taxAmountField.getText().trim()
+                );
 
             if (year < 2000 || year > 2200 ||
                 total.signum() < 0 ||
@@ -5304,8 +5558,10 @@ private void showOwnerTaxSummaryForm(BorderPane root) {
                 tax.signum() < 0 ||
                 taxable.compareTo(total) > 0) {
 
-                showMessage("Invalid Information",
-                    "Check the tax year and income amounts.");
+                showMessage(
+                    "Invalid Information",
+                    "Check the tax year and income amounts."
+                );
                 return;
             }
 
@@ -5335,15 +5591,19 @@ private void showOwnerTaxSummaryForm(BorderPane root) {
                 }
             }
 
-            showMessage("Success",
-                "Tax summary created successfully.");
+            showMessage(
+                "Success",
+                "Tax summary created successfully."
+            );
 
             showOwnerTaxSummary(root);
 
         } catch (NumberFormatException e) {
 
-            showMessage("Invalid Input",
-                "Enter valid numeric values.");
+            showMessage(
+                "Invalid Input",
+                "Enter valid numeric values."
+            );
 
         } catch (SQLException e) {
 
@@ -5352,19 +5612,34 @@ private void showOwnerTaxSummaryForm(BorderPane root) {
         }
     });
 
+    // FORM LAYOUT
+
     VBox form = new VBox(
         12,
-        new Label("Select Client"), clientBox,
-        new Label("Tax Year"), yearField,
-        new Label("Total Income"), totalIncomeField,
-        new Label("Taxable Income"), taxableIncomeField,
-        new Label("Tax Amount"), taxAmountField,
-        new Label("Owner Comment"), commentField,
+        new Label("Select Customer"),
+        clientBox,
+
+        new Label("Tax Year"),
+        yearField,
+
+        new Label("Total Income"),
+        totalIncomeField,
+
+        new Label("Taxable Income"),
+        taxableIncomeField,
+
+        new Label("Tax Amount"),
+        taxAmountField,
+
+        new Label("Admin Comment"),
+        commentField,
+
         new HBox(12, saveButton, backButton)
     );
 
     form.setMaxWidth(450);
     form.setPadding(new Insets(25));
+
     form.setStyle(
         "-fx-background-color: white;" +
         "-fx-background-radius: 12;"
@@ -5372,7 +5647,6 @@ private void showOwnerTaxSummaryForm(BorderPane root) {
 
     VBox page = new VBox(20, heading, form);
     page.setPadding(new Insets(30));
-
     page.setStyle("-fx-background-color: #F1F5F9;");
 
     ScrollPane scroll = new ScrollPane(page);
@@ -5385,7 +5659,6 @@ private void showOwnerTaxSummaryForm(BorderPane root) {
 private void showClientTaxSummary(BorderPane root) {
 
     Label heading = new Label("MY TAX SUMMARIES");
-
     heading.setStyle(
         "-fx-font-size: 27px;" +
         "-fx-font-weight: bold;" +
@@ -5399,20 +5672,13 @@ private void showClientTaxSummary(BorderPane root) {
     TableView<String[]> table = new TableView<>();
 
     String[] titles = {
-        "Tax Year",
-        "Total Income",
-        "Taxable Income",
-        "Tax Amount",
-        "Tax Status",
-        "Owner Comment",
-        "Prepared At",
-        "Approved At",
-        "Payment ID",
+        "Tax Year", "Total Income", "Taxable Income",
+        "Tax Amount", "Tax Status", "Admin Comment",
+        "Prepared At", "Approved At", "Payment ID",
         "Payment Status"
     };
 
     for (int i = 0; i < titles.length; i++) {
-
         final int index = i;
 
         TableColumn<String[], String> column =
@@ -5439,9 +5705,12 @@ private void showClientTaxSummary(BorderPane root) {
         "p.payment_id, p.payment_status " +
         "FROM tax_summaries ts " +
         "JOIN clients c ON ts.client_id = c.client_id " +
-        "LEFT JOIN payments p ON " +
-        "p.summary_id = ts.summary_id " +
-        "AND p.client_id = ts.client_id " +
+        "LEFT JOIN LATERAL ( " +
+        "SELECT payment_id, payment_status FROM payments " +
+        "WHERE summary_id = ts.summary_id " +
+        "AND client_id = ts.client_id " +
+        "ORDER BY payment_id DESC LIMIT 1 " +
+        ") p ON TRUE " +
         "WHERE c.user_id = ? " +
         "ORDER BY ts.prepared_at DESC";
 
@@ -5459,50 +5728,37 @@ private void showClientTaxSummary(BorderPane root) {
 
                 while (rs.next()) {
 
-                    String paymentId =
-                        rs.getString("payment_id");
-
-                    String paymentStatus =
-                        rs.getString("payment_status");
+                    String paymentId = rs.getString("payment_id");
+                    String paymentStatus = rs.getString("payment_status");
 
                     table.getItems().add(new String[] {
 
                         String.valueOf(rs.getInt("tax_year")),
-
                         rs.getString("total_income"),
-
                         rs.getString("taxable_income"),
-
                         rs.getString("tax_amount"),
-
                         rs.getString("tax_status"),
 
                         rs.getString("owner_comment") == null
                             ? "No comment"
                             : rs.getString("owner_comment"),
 
-                        rs.getString("prepared_at"),
+                        String.valueOf(rs.getTimestamp("prepared_at")),
 
-                        rs.getString("approved_at") == null
+                        rs.getTimestamp("approved_at") == null
                             ? "Not approved"
-                            : rs.getString("approved_at"),
+                            : String.valueOf(rs.getTimestamp("approved_at")),
 
-                        paymentId == null
-                            ? "Not generated"
-                            : paymentId,
+                        paymentId == null ? "Not generated" : paymentId,
 
-                        paymentStatus == null
-                            ? "Not created"
-                            : paymentStatus
+                        paymentStatus == null ? "Not created" : paymentStatus
                     });
                 }
             }
         }
 
     } catch (SQLException e) {
-
         e.printStackTrace();
-
         showMessage("Tax Summary Error", e.getMessage());
     }
 
@@ -5520,16 +5776,10 @@ private void showClientTaxSummary(BorderPane root) {
     note.setStyle("-fx-text-fill: #64748B;");
 
     VBox page = new VBox(
-        18,
-        heading,
-        description,
-        refreshButton,
-        table,
-        note
+        18, heading, description, refreshButton, table, note
     );
 
     page.setPadding(new Insets(25));
-
     page.setStyle("-fx-background-color: #F1F5F9;");
 
     VBox.setVgrow(table, Priority.ALWAYS);
@@ -5540,7 +5790,7 @@ private void showClientTaxSummary(BorderPane root) {
 
 private void showOwnerFinancialInformation(BorderPane root) {
 
-    Label heading = new Label("CLIENT FINANCIAL INFORMATION");
+    Label heading = new Label("CUSTOMER FINANCIAL INFORMATION");
     heading.setStyle(
         "-fx-font-size: 27px;" +
         "-fx-font-weight: bold;" +
@@ -5548,11 +5798,11 @@ private void showOwnerFinancialInformation(BorderPane root) {
     );
 
     Label subtitle = new Label(
-        "View financial information submitted by registered clients."
+        "View financial information submitted by registered customers."
     );
 
     TextField searchField = new TextField();
-    searchField.setPromptText("Search by client name or TIN...");
+    searchField.setPromptText("Search by customer name or TIN...");
     searchField.setPrefWidth(300);
 
     Button searchButton = new Button("SEARCH");
@@ -5561,26 +5811,14 @@ private void showOwnerFinancialInformation(BorderPane root) {
     TableView<String[]> table = new TableView<>();
 
     String[] titles = {
-        "ID",
-        "Client Name",
-        "Client ID",
-        "TIN Number",
-        "Tax Year",
-        "Tax Category",
-        "Employment Type",
-        "Business Name",
-        "Monthly Income",
-        "Annual Income",
-        "Employment Income",
-        "Business Income",
-        "Other Income",
-        "Monthly Expenses",
-        "Annual Expenses",
-        "Submitted At"
+        "ID", "Customer Name", "Customer ID", "TIN Number",
+        "Tax Year", "Tax Category", "Employment Type",
+        "Business Name", "Monthly Income", "Annual Income",
+        "Employment Income", "Business Income", "Other Income",
+        "Monthly Expenses", "Annual Expenses", "Submitted At"
     };
 
     for (int i = 0; i < titles.length; i++) {
-
         final int index = i;
 
         TableColumn<String[], String> column =
@@ -5593,7 +5831,6 @@ private void showOwnerFinancialInformation(BorderPane root) {
         );
 
         column.setPrefWidth(145);
-
         table.getColumns().add(column);
     }
 
@@ -5617,21 +5854,18 @@ private void showOwnerFinancialInformation(BorderPane root) {
             "FROM financial_information fi " +
             "JOIN clients c ON fi.client_id = c.client_id " +
             "JOIN users u ON c.user_id = u.user_id " +
-            "WHERE LOWER(u.full_name) LIKE ? " +
-            "OR LOWER(fi.tin_number) LIKE ? " +
+            "WHERE u.role = 'CUSTOMER' AND (" +
+            "LOWER(u.full_name) LIKE ? " +
+            "OR LOWER(COALESCE(fi.tin_number, '')) LIKE ?) " +
             "ORDER BY fi.submitted_at DESC";
 
-        try (java.sql.Connection conn =
-                DBConnection.getConnection()) {
+        try (Connection conn = DBConnection.getConnection()) {
 
             if (conn == null) {
-                throw new java.sql.SQLException(
-                    "Database connection failed."
-                );
+                throw new SQLException("Database connection failed.");
             }
 
-            try (java.sql.PreparedStatement ps =
-                    conn.prepareStatement(sql)) {
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
                 String search =
                     "%" + searchField.getText().trim().toLowerCase() + "%";
@@ -5639,12 +5873,11 @@ private void showOwnerFinancialInformation(BorderPane root) {
                 ps.setString(1, search);
                 ps.setString(2, search);
 
-                try (java.sql.ResultSet rs = ps.executeQuery()) {
+                try (ResultSet rs = ps.executeQuery()) {
 
                     while (rs.next()) {
 
                         table.getItems().add(new String[] {
-
                             rs.getString("financial_id"),
                             rs.getString("full_name"),
                             rs.getString("client_id"),
@@ -5661,20 +5894,14 @@ private void showOwnerFinancialInformation(BorderPane root) {
                             rs.getString("monthly_expenses"),
                             rs.getString("annual_expenses"),
                             rs.getString("submitted_at")
-
                         });
                     }
                 }
             }
 
-        } catch (java.sql.SQLException e) {
-
+        } catch (SQLException e) {
             e.printStackTrace();
-
-            showMessage(
-                "Financial Information Error",
-                e.getMessage()
-            );
+            showMessage("Financial Information Error", e.getMessage());
         }
     };
 
@@ -5691,20 +5918,14 @@ private void showOwnerFinancialInformation(BorderPane root) {
         loadFinancialInformation.run();
     });
 
-    loadFinancialInformation.run();
-
     HBox searchBar = new HBox(
         10, searchField, searchButton, refreshButton
     );
 
-    searchBar.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+    searchBar.setAlignment(Pos.CENTER_LEFT);
 
     VBox page = new VBox(
-        18,
-        heading,
-        subtitle,
-        searchBar,
-        table
+        18, heading, subtitle, searchBar, table
     );
 
     page.setPadding(new Insets(25));
@@ -5713,12 +5934,14 @@ private void showOwnerFinancialInformation(BorderPane root) {
     VBox.setVgrow(table, Priority.ALWAYS);
 
     root.setCenter(page);
+
+    loadFinancialInformation.run();
 }
 
 
 private void showOwnerInterviews(BorderPane root) {
 
-    Label heading = new Label("CLIENT INTERVIEWS");
+    Label heading = new Label("CUSTOMER INTERVIEWS");
     heading.setStyle(
         "-fx-font-size: 27px;" +
         "-fx-font-weight: bold;" +
@@ -5726,11 +5949,11 @@ private void showOwnerInterviews(BorderPane root) {
     );
 
     Label subtitle = new Label(
-        "Schedule, edit, delete and monitor client interviews."
+        "Schedule, edit, delete and monitor customer interviews."
     );
 
     TextField searchField = new TextField();
-    searchField.setPromptText("Search by client name or TIN...");
+    searchField.setPromptText("Search by customer name or TIN...");
     searchField.setPrefWidth(280);
 
     Button searchButton = new Button("SEARCH");
@@ -5742,9 +5965,11 @@ private void showOwnerInterviews(BorderPane root) {
     addButton.setStyle(
         "-fx-background-color: #101F3D; -fx-text-fill: white;"
     );
+
     editButton.setStyle(
         "-fx-background-color: #D4A72C; -fx-text-fill: white;"
     );
+
     deleteButton.setStyle(
         "-fx-background-color: #B91C1C; -fx-text-fill: white;"
     );
@@ -5752,19 +5977,12 @@ private void showOwnerInterviews(BorderPane root) {
     TableView<String[]> table = new TableView<>();
 
     String[] titles = {
-        "Interview ID",
-        "Client Name",
-        "TIN Number",
-        "Interview Date",
-        "Interview Type",
-        "Location",
-        "Status",
-        "Owner Notes",
-        "Created At"
+        "Interview ID", "Customer Name", "TIN Number",
+        "Interview Date", "Interview Type", "Location",
+        "Status", "Admin Notes", "Created At"
     };
 
     for (int i = 0; i < titles.length; i++) {
-
         final int index = i;
 
         TableColumn<String[], String> column =
@@ -5796,21 +6014,18 @@ private void showOwnerInterviews(BorderPane root) {
             "FROM interviews i " +
             "JOIN clients c ON i.client_id = c.client_id " +
             "JOIN users u ON c.user_id = u.user_id " +
-            "WHERE LOWER(u.full_name) LIKE ? " +
-            "OR LOWER(i.tin_number) LIKE ? " +
+            "WHERE u.role = 'CUSTOMER' AND (" +
+            "LOWER(u.full_name) LIKE ? " +
+            "OR LOWER(COALESCE(i.tin_number, '')) LIKE ?) " +
             "ORDER BY i.interview_date DESC";
 
-        try (java.sql.Connection conn =
-                DBConnection.getConnection()) {
+        try (Connection conn = DBConnection.getConnection()) {
 
             if (conn == null) {
-                throw new java.sql.SQLException(
-                    "Database connection failed."
-                );
+                throw new SQLException("Database connection failed.");
             }
 
-            try (java.sql.PreparedStatement ps =
-                    conn.prepareStatement(sql)) {
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
                 String search = "%" +
                     searchField.getText().trim().toLowerCase() + "%";
@@ -5818,7 +6033,7 @@ private void showOwnerInterviews(BorderPane root) {
                 ps.setString(1, search);
                 ps.setString(2, search);
 
-                try (java.sql.ResultSet rs = ps.executeQuery()) {
+                try (ResultSet rs = ps.executeQuery()) {
 
                     while (rs.next()) {
 
@@ -5826,29 +6041,30 @@ private void showOwnerInterviews(BorderPane root) {
                             rs.getString("interview_id"),
                             rs.getString("full_name"),
                             rs.getString("tin_number"),
-                            rs.getString("interview_date"),
+                            String.valueOf(rs.getTimestamp("interview_date")),
                             rs.getString("interview_type"),
                             rs.getString("interview_location"),
                             rs.getString("interview_status"),
-                            rs.getString("owner_notes"),
-                            rs.getString("created_at")
+                            rs.getString("owner_notes") == null
+                                ? ""
+                                : rs.getString("owner_notes"),
+                            String.valueOf(rs.getTimestamp("created_at"))
                         });
                     }
                 }
             }
 
-        } catch (java.sql.SQLException e) {
+        } catch (SQLException e) {
             e.printStackTrace();
             showMessage("Interview Error", e.getMessage());
         }
     };
 
-    // Dialog helper
     java.util.function.BiFunction<String, String, String> ask =
         (title, defaultValue) -> {
 
-            javafx.scene.control.TextInputDialog dialog =
-                new javafx.scene.control.TextInputDialog(defaultValue);
+            TextInputDialog dialog =
+                new TextInputDialog(defaultValue);
 
             dialog.setTitle(title);
             dialog.setHeaderText(title);
@@ -5858,13 +6074,12 @@ private void showOwnerInterviews(BorderPane root) {
         };
 
     // ADD INTERVIEW
+
     addButton.setOnAction(event -> {
 
-        String tin = ask.apply("ADD INTERVIEW - CLIENT TIN", "");
+        String tin = ask.apply("CUSTOMER TIN", "");
 
-        if (tin == null || tin.trim().isEmpty()) {
-            return;
-        }
+        if (tin == null || tin.trim().isEmpty()) return;
 
         String date = ask.apply(
             "INTERVIEW DATE",
@@ -5883,7 +6098,7 @@ private void showOwnerInterviews(BorderPane root) {
         String status = ask.apply("INTERVIEW STATUS", "SCHEDULED");
         if (status == null || status.trim().isEmpty()) return;
 
-        String notes = ask.apply("OWNER NOTES", "");
+        String notes = ask.apply("ADMIN NOTES", "");
         if (notes == null) return;
 
         try {
@@ -5896,75 +6111,69 @@ private void showOwnerInterviews(BorderPane root) {
                 "(client_id, tin_number, interview_date, " +
                 "interview_type, interview_location, " +
                 "interview_status, owner_notes, created_at) " +
-                "SELECT client_id, tin_number, ?, ?, ?, ?, ?, " +
-                "CURRENT_TIMESTAMP FROM clients WHERE tin_number = ?";
+                "SELECT c.client_id, c.tin_number, ?, ?, ?, ?, ?, " +
+                "CURRENT_TIMESTAMP FROM clients c " +
+                "JOIN users u ON c.user_id = u.user_id " +
+                "WHERE c.tin_number = ? AND u.role = 'CUSTOMER'";
 
-            try (java.sql.Connection conn =
-                    DBConnection.getConnection();
-                 java.sql.PreparedStatement ps =
-                    conn.prepareStatement(sql)) {
+            try (Connection conn = DBConnection.getConnection()) {
 
                 if (conn == null) {
-                    throw new java.sql.SQLException(
-                        "Database connection failed."
-                    );
+                    throw new SQLException("Database connection failed.");
                 }
 
-                ps.setTimestamp(
-                    1,
-                    java.sql.Timestamp.valueOf(interviewDate)
-                );
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
-                ps.setString(2, type.trim());
-                ps.setString(3, location.trim());
-                ps.setString(4, status.trim());
-                ps.setString(5, notes.trim());
-                ps.setString(6, tin.trim());
-
-                int inserted = ps.executeUpdate();
-
-                if (inserted > 0) {
-                    showMessage(
-                        "Success",
-                        "Interview scheduled successfully."
+                    ps.setTimestamp(
+                        1, java.sql.Timestamp.valueOf(interviewDate)
                     );
-                    loadInterviews.run();
-                } else {
-                    showMessage(
-                        "Not Found",
-                        "No client found with this TIN number."
-                    );
+                    ps.setString(2, type.trim());
+                    ps.setString(3, location.trim());
+                    ps.setString(4, status.trim());
+                    ps.setString(5, notes.trim());
+                    ps.setString(6, tin.trim());
+
+                    int inserted = ps.executeUpdate();
+
+                    if (inserted > 0) {
+                        showMessage("Success",
+                            "Interview scheduled successfully.");
+                        loadInterviews.run();
+                    } else {
+                        showMessage("Not Found",
+                            "No customer found with this TIN number.");
+                    }
                 }
             }
 
         } catch (java.time.format.DateTimeParseException e) {
-
-            showMessage(
-                "Invalid Date",
-                "Use this format: 2026-12-05T10:30"
-            );
-
-        } catch (java.sql.SQLException e) {
-
+            showMessage("Invalid Date",
+                "Use this format: 2026-12-05T10:30");
+        } catch (SQLException e) {
             e.printStackTrace();
             showMessage("Database Error", e.getMessage());
         }
     });
 
-    // EDIT SELECTED INTERVIEW
+    // EDIT INTERVIEW
+
     editButton.setOnAction(event -> {
 
         String[] selected = table.getSelectionModel().getSelectedItem();
 
         if (selected == null) {
-            showMessage("Selection Required", "Select an interview first.");
+            showMessage("Selection Required",
+                "Select an interview first.");
             return;
         }
 
-        String date = ask.apply(
-            "EDIT INTERVIEW DATE",
-            selected[3].replace(" ", "T").substring(0, 16)
-        );
+        String oldDate = selected[3].replace(" ", "T");
+
+        if (oldDate.length() > 16) {
+            oldDate = oldDate.substring(0, 16);
+        }
+
+        String date = ask.apply("EDIT INTERVIEW DATE", oldDate);
         if (date == null) return;
 
         String type = ask.apply("EDIT INTERVIEW TYPE", selected[4]);
@@ -5976,7 +6185,7 @@ private void showOwnerInterviews(BorderPane root) {
         String status = ask.apply("EDIT STATUS", selected[6]);
         if (status == null || status.trim().isEmpty()) return;
 
-        String notes = ask.apply("EDIT OWNER NOTES", selected[7]);
+        String notes = ask.apply("EDIT ADMIN NOTES", selected[7]);
         if (notes == null) return;
 
         try {
@@ -5990,56 +6199,51 @@ private void showOwnerInterviews(BorderPane root) {
                 "interview_status = ?, owner_notes = ? " +
                 "WHERE interview_id = ?";
 
-            try (java.sql.Connection conn =
-                    DBConnection.getConnection();
-                 java.sql.PreparedStatement ps =
-                    conn.prepareStatement(sql)) {
+            try (Connection conn = DBConnection.getConnection()) {
 
                 if (conn == null) {
-                    throw new java.sql.SQLException(
-                        "Database connection failed."
-                    );
+                    throw new SQLException("Database connection failed.");
                 }
 
-                ps.setTimestamp(
-                    1,
-                    java.sql.Timestamp.valueOf(interviewDate)
-                );
-                ps.setString(2, type.trim());
-                ps.setString(3, location.trim());
-                ps.setString(4, status.trim());
-                ps.setString(5, notes.trim());
-                ps.setLong(6, Long.parseLong(selected[0]));
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
-                int updated = ps.executeUpdate();
+                    ps.setTimestamp(
+                        1, java.sql.Timestamp.valueOf(interviewDate)
+                    );
+                    ps.setString(2, type.trim());
+                    ps.setString(3, location.trim());
+                    ps.setString(4, status.trim());
+                    ps.setString(5, notes.trim());
+                    ps.setLong(6, Long.parseLong(selected[0]));
 
-                if (updated > 0) {
-                    showMessage("Success", "Interview updated successfully.");
-                    loadInterviews.run();
+                    int updated = ps.executeUpdate();
+
+                    if (updated > 0) {
+                        showMessage("Success",
+                            "Interview updated successfully.");
+                        loadInterviews.run();
+                    }
                 }
             }
 
         } catch (java.time.format.DateTimeParseException e) {
-
-            showMessage(
-                "Invalid Date",
-                "Use this format: 2026-12-05T10:30"
-            );
-
-        } catch (java.sql.SQLException e) {
-
+            showMessage("Invalid Date",
+                "Use this format: 2026-12-05T10:30");
+        } catch (SQLException e) {
             e.printStackTrace();
             showMessage("Database Error", e.getMessage());
         }
     });
 
-    // DELETE SELECTED INTERVIEW
+    // DELETE INTERVIEW
+
     deleteButton.setOnAction(event -> {
 
         String[] selected = table.getSelectionModel().getSelectedItem();
 
         if (selected == null) {
-            showMessage("Selection Required", "Select an interview first.");
+            showMessage("Selection Required",
+                "Select an interview first.");
             return;
         }
 
@@ -6051,42 +6255,40 @@ private void showOwnerInterviews(BorderPane root) {
         confirmation.setTitle("Delete Interview");
         confirmation.setHeaderText("Confirm interview deletion");
         confirmation.setContentText(
-            "Are you sure you want to delete interview ID " +
-            selected[0] + "?"
+            "Delete interview ID " + selected[0] + "?"
         );
 
         if (confirmation.showAndWait().orElse(
                 javafx.scene.control.ButtonType.CANCEL)
-                == javafx.scene.control.ButtonType.OK) {
+                != javafx.scene.control.ButtonType.OK) {
+            return;
+        }
 
-            String sql =
-                "DELETE FROM interviews WHERE interview_id = ?";
+        String sql =
+            "DELETE FROM interviews WHERE interview_id = ?";
 
-            try (java.sql.Connection conn =
-                    DBConnection.getConnection();
-                 java.sql.PreparedStatement ps =
-                    conn.prepareStatement(sql)) {
+        try (Connection conn = DBConnection.getConnection()) {
 
-                if (conn == null) {
-                    throw new java.sql.SQLException(
-                        "Database connection failed."
-                    );
-                }
+            if (conn == null) {
+                throw new SQLException("Database connection failed.");
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
                 ps.setLong(1, Long.parseLong(selected[0]));
 
                 int deleted = ps.executeUpdate();
 
                 if (deleted > 0) {
-                    showMessage("Success", "Interview deleted successfully.");
+                    showMessage("Success",
+                        "Interview deleted successfully.");
                     loadInterviews.run();
                 }
-
-            } catch (java.sql.SQLException e) {
-
-                e.printStackTrace();
-                showMessage("Database Error", e.getMessage());
             }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            showMessage("Database Error", e.getMessage());
         }
     });
 
@@ -6097,8 +6299,6 @@ private void showOwnerInterviews(BorderPane root) {
         searchField.clear();
         loadInterviews.run();
     });
-
-    loadInterviews.run();
 
     HBox searchBar = new HBox(
         10, searchField, searchButton, refreshButton
@@ -6120,15 +6320,14 @@ private void showOwnerInterviews(BorderPane root) {
     VBox.setVgrow(table, Priority.ALWAYS);
 
     root.setCenter(page);
-}
 
+    loadInterviews.run();
+}
 
 
 private void showOwnerPayments(BorderPane root) {
 
-    // ================= PAGE HEADING =================
-
-    Label heading = new Label("CLIENT PAYMENTS");
+    Label heading = new Label("CUSTOMER PAYMENTS");
     heading.setStyle(
         "-fx-font-size: 27px;" +
         "-fx-font-weight: bold;" +
@@ -6136,7 +6335,7 @@ private void showOwnerPayments(BorderPane root) {
     );
 
     Label subtitle = new Label(
-        "Review, verify and manage payments made by registered clients."
+        "Review, verify and manage payments made by registered customers."
     );
 
     subtitle.setStyle(
@@ -6144,13 +6343,9 @@ private void showOwnerPayments(BorderPane root) {
         "-fx-text-fill: #64748B;"
     );
 
-    // ================= SEARCH FIELD =================
-
     TextField searchField = new TextField();
-    searchField.setPromptText("Search by client name or TIN...");
+    searchField.setPromptText("Search by customer name or TIN...");
     searchField.setPrefWidth(300);
-
-    // ================= BUTTONS =================
 
     Button searchButton = new Button("SEARCH");
     Button viewButton = new Button("VIEW DETAILS");
@@ -6176,24 +6371,15 @@ private void showOwnerPayments(BorderPane root) {
         "-fx-font-weight: bold;"
     );
 
-    // ================= PAYMENT TABLE =================
-
     TableView<String[]> table = new TableView<>();
 
     String[] titles = {
-        "Payment ID",
-        "Client Name",
-        "TIN Number",
-        "Summary ID",
-        "Amount",
-        "Payment Method",
-        "Transaction Reference",
-        "Payment Status",
-        "Payment Date"
+        "Payment ID", "Customer Name", "TIN Number",
+        "Summary ID", "Amount", "Payment Method",
+        "Transaction Reference", "Payment Status", "Payment Date"
     };
 
     for (int i = 0; i < titles.length; i++) {
-
         final int index = i;
 
         TableColumn<String[], String> column =
@@ -6206,15 +6392,12 @@ private void showOwnerPayments(BorderPane root) {
         );
 
         column.setPrefWidth(160);
-
         table.getColumns().add(column);
     }
 
     table.setColumnResizePolicy(
         TableView.CONSTRAINED_RESIZE_POLICY
     );
-
-    // ================= LOAD PAYMENTS =================
 
     Runnable loadPayments = () -> {
 
@@ -6228,21 +6411,18 @@ private void showOwnerPayments(BorderPane root) {
             "FROM payments p " +
             "JOIN clients c ON p.client_id = c.client_id " +
             "JOIN users u ON c.user_id = u.user_id " +
-            "WHERE LOWER(u.full_name) LIKE ? " +
-            "OR LOWER(COALESCE(p.tin_number, '')) LIKE ? " +
+            "WHERE u.role = 'CUSTOMER' AND (" +
+            "LOWER(u.full_name) LIKE ? " +
+            "OR LOWER(COALESCE(p.tin_number, '')) LIKE ?) " +
             "ORDER BY p.payment_date DESC";
 
-        try (java.sql.Connection conn =
-                DBConnection.getConnection()) {
+        try (Connection conn = DBConnection.getConnection()) {
 
             if (conn == null) {
-                throw new java.sql.SQLException(
-                    "Database connection failed."
-                );
+                throw new SQLException("Database connection failed.");
             }
 
-            try (java.sql.PreparedStatement ps =
-                    conn.prepareStatement(sql)) {
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
                 String search = "%" +
                     searchField.getText().trim().toLowerCase() + "%";
@@ -6250,7 +6430,7 @@ private void showOwnerPayments(BorderPane root) {
                 ps.setString(1, search);
                 ps.setString(2, search);
 
-                try (java.sql.ResultSet rs = ps.executeQuery()) {
+                try (ResultSet rs = ps.executeQuery()) {
 
                     while (rs.next()) {
 
@@ -6268,42 +6448,33 @@ private void showOwnerPayments(BorderPane root) {
                         }
 
                         table.getItems().add(new String[] {
-
                             rs.getString("payment_id"),
-
                             rs.getString("full_name"),
-
                             rs.getString("tin_number") == null
                                 ? "Not Available"
                                 : rs.getString("tin_number"),
-
                             rs.getString("summary_id"),
-
                             rs.getString("amount"),
-
                             rs.getString("payment_method") == null
                                 ? "Not Selected"
                                 : rs.getString("payment_method"),
-
                             rs.getString("transaction_reference") == null
                                 ? "Not Available"
                                 : rs.getString("transaction_reference"),
-
                             displayStatus,
-
                             String.valueOf(rs.getTimestamp("payment_date"))
                         });
                     }
                 }
             }
 
-        } catch (java.sql.SQLException e) {
+        } catch (SQLException e) {
             e.printStackTrace();
             showMessage("Payment Error", e.getMessage());
         }
     };
 
-    // ================= VIEW PAYMENT DETAILS =================
+    // VIEW DETAILS
 
     viewButton.setOnAction(event -> {
 
@@ -6318,7 +6489,7 @@ private void showOwnerPayments(BorderPane root) {
 
         String details =
             "Payment ID: " + selected[0] +
-            "\nClient Name: " + selected[1] +
+            "\nCustomer Name: " + selected[1] +
             "\nTIN Number: " + selected[2] +
             "\nSummary ID: " + selected[3] +
             "\nAmount: " + selected[4] +
@@ -6333,12 +6504,12 @@ private void showOwnerPayments(BorderPane root) {
             );
 
         alert.setTitle("Payment Details");
-        alert.setHeaderText("CLIENT PAYMENT INFORMATION");
+        alert.setHeaderText("CUSTOMER PAYMENT INFORMATION");
         alert.setContentText(details);
         alert.showAndWait();
     });
 
-    // ================= APPROVE PAYMENT =================
+    // APPROVE PAYMENT
 
     approveButton.setOnAction(event -> {
 
@@ -6370,7 +6541,6 @@ private void showOwnerPayments(BorderPane root) {
 
         confirm.setTitle("Approve Payment");
         confirm.setHeaderText("Confirm Payment Approval");
-
         confirm.setContentText(
             "Approve payment ID " + selected[0] +
             " for " + selected[1] + "?"
@@ -6386,42 +6556,35 @@ private void showOwnerPayments(BorderPane root) {
             "UPDATE payments SET payment_status = 'COMPLETED' " +
             "WHERE payment_id = ? AND payment_status = 'PENDING'";
 
-        try (java.sql.Connection conn =
-                DBConnection.getConnection()) {
+        try (Connection conn = DBConnection.getConnection()) {
 
             if (conn == null) {
-                throw new java.sql.SQLException(
-                    "Database connection failed."
-                );
+                throw new SQLException("Database connection failed.");
             }
 
-            try (java.sql.PreparedStatement ps =
-                    conn.prepareStatement(sql)) {
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
                 ps.setLong(1, Long.parseLong(selected[0]));
 
                 int updated = ps.executeUpdate();
 
                 if (updated > 0) {
-
                     showMessage("Success",
                         "Payment approved successfully.");
-
                     loadPayments.run();
-
                 } else {
                     showMessage("Not Updated",
                         "Payment status has changed. Refresh and try again.");
                 }
             }
 
-        } catch (java.sql.SQLException e) {
+        } catch (SQLException e) {
             e.printStackTrace();
             showMessage("Payment Error", e.getMessage());
         }
     });
 
-    // ================= REJECT PAYMENT =================
+    // REJECT PAYMENT
 
     rejectButton.setOnAction(event -> {
 
@@ -6453,7 +6616,6 @@ private void showOwnerPayments(BorderPane root) {
 
         confirm.setTitle("Reject Payment");
         confirm.setHeaderText("Confirm Payment Rejection");
-
         confirm.setContentText(
             "Reject payment ID " + selected[0] +
             " for " + selected[1] + "?"
@@ -6469,83 +6631,56 @@ private void showOwnerPayments(BorderPane root) {
             "UPDATE payments SET payment_status = 'FAILED' " +
             "WHERE payment_id = ? AND payment_status = 'PENDING'";
 
-        try (java.sql.Connection conn =
-                DBConnection.getConnection()) {
+        try (Connection conn = DBConnection.getConnection()) {
 
             if (conn == null) {
-                throw new java.sql.SQLException(
-                    "Database connection failed."
-                );
+                throw new SQLException("Database connection failed.");
             }
 
-            try (java.sql.PreparedStatement ps =
-                    conn.prepareStatement(sql)) {
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
                 ps.setLong(1, Long.parseLong(selected[0]));
 
                 int updated = ps.executeUpdate();
 
                 if (updated > 0) {
-
                     showMessage("Success",
                         "Payment rejected successfully.");
-
                     loadPayments.run();
-
                 } else {
                     showMessage("Not Updated",
                         "Payment status has changed. Refresh and try again.");
                 }
             }
 
-        } catch (java.sql.SQLException e) {
+        } catch (SQLException e) {
             e.printStackTrace();
             showMessage("Payment Error", e.getMessage());
         }
     });
 
-    // ================= SEARCH AND REFRESH =================
-
-    searchButton.setOnAction(event ->
-        loadPayments.run()
-    );
-
-    searchField.setOnAction(event ->
-        loadPayments.run()
-    );
+    searchButton.setOnAction(event -> loadPayments.run());
+    searchField.setOnAction(event -> loadPayments.run());
 
     refreshButton.setOnAction(event -> {
         searchField.clear();
         loadPayments.run();
     });
 
-    // ================= PAGE LAYOUT =================
-
     HBox searchBar = new HBox(
-        10,
-        searchField,
-        searchButton,
-        refreshButton
+        10, searchField, searchButton, refreshButton
     );
 
     searchBar.setAlignment(Pos.CENTER_LEFT);
 
     HBox actionBar = new HBox(
-        10,
-        viewButton,
-        approveButton,
-        rejectButton
+        10, viewButton, approveButton, rejectButton
     );
 
     actionBar.setAlignment(Pos.CENTER_LEFT);
 
     VBox page = new VBox(
-        18,
-        heading,
-        subtitle,
-        searchBar,
-        actionBar,
-        table
+        18, heading, subtitle, searchBar, actionBar, table
     );
 
     page.setPadding(new Insets(25));
@@ -6558,9 +6693,11 @@ private void showOwnerPayments(BorderPane root) {
     loadPayments.run();
 }
 
-private void showOwnerReceipts(BorderPane root) {
+// ============================================================
+// ADMIN RECEIPTS
+// ============================================================
 
-    // ================= PAGE HEADING =================
+private void showOwnerReceipts(BorderPane root) {
 
     Label heading = new Label("CLIENT RECEIPTS");
     heading.setStyle(
@@ -6572,21 +6709,16 @@ private void showOwnerReceipts(BorderPane root) {
     Label subtitle = new Label(
         "Generate, view and monitor receipts issued for client payments."
     );
-
     subtitle.setStyle(
         "-fx-font-size: 14px;" +
         "-fx-text-fill: #64748B;"
     );
-
-    // ================= SEARCH FIELD =================
 
     TextField searchField = new TextField();
     searchField.setPromptText(
         "Search by client name, TIN or receipt number..."
     );
     searchField.setPrefWidth(350);
-
-    // ================= BUTTONS =================
 
     Button searchButton = new Button("SEARCH");
     Button generateButton = new Button("GENERATE RECEIPT");
@@ -6605,9 +6737,24 @@ private void showOwnerReceipts(BorderPane root) {
         "-fx-font-weight: bold;"
     );
 
-    // ================= RECEIPT TABLE =================
-
     TableView<String[]> table = new TableView<>();
+    Button downloadButton = new Button("DOWNLOAD PDF");
+
+downloadButton.setOnAction(event -> {
+
+    String[] selected =
+        table.getSelectionModel().getSelectedItem();
+
+    if (selected == null) {
+        showMessage(
+            "Selection Required",
+            "Please select a receipt first."
+        );
+        return;
+    }
+
+    downloadReceiptPdf(selected, true);
+});
 
     String[] titles = {
         "Receipt ID",
@@ -6643,8 +6790,6 @@ private void showOwnerReceipts(BorderPane root) {
         TableView.CONSTRAINED_RESIZE_POLICY
     );
 
-    // ================= LOAD RECEIPTS =================
-
     Runnable loadReceipts = () -> {
 
         table.getItems().clear();
@@ -6658,9 +6803,10 @@ private void showOwnerReceipts(BorderPane root) {
             "JOIN payments p ON r.payment_id = p.payment_id " +
             "JOIN clients c ON p.client_id = c.client_id " +
             "JOIN users u ON c.user_id = u.user_id " +
-            "WHERE LOWER(u.full_name) LIKE ? " +
+            "WHERE u.role = 'CUSTOMER' AND (" +
+            "LOWER(u.full_name) LIKE ? " +
             "OR LOWER(COALESCE(c.tin_number, '')) LIKE ? " +
-            "OR LOWER(r.receipt_number) LIKE ? " +
+            "OR LOWER(r.receipt_number) LIKE ?) " +
             "ORDER BY r.issued_at DESC";
 
         try (java.sql.Connection conn =
@@ -6700,29 +6846,19 @@ private void showOwnerReceipts(BorderPane root) {
                         }
 
                         table.getItems().add(new String[] {
-
                             rs.getString("receipt_id"),
-
                             rs.getString("receipt_number"),
-
                             rs.getString("payment_id"),
-
                             rs.getString("full_name"),
-
                             rs.getString("tin_number") == null
                                 ? "Not Available"
                                 : rs.getString("tin_number"),
-
                             rs.getString("amount"),
-
                             rs.getString("payment_method") == null
                                 ? "Not Selected"
                                 : rs.getString("payment_method"),
-
                             displayStatus,
-
                             String.valueOf(rs.getTimestamp("issued_at")),
-
                             rs.getString("receipt_notes") == null
                                 ? "No notes"
                                 : rs.getString("receipt_notes")
@@ -6732,13 +6868,12 @@ private void showOwnerReceipts(BorderPane root) {
             }
 
         } catch (java.sql.SQLException e) {
-
             e.printStackTrace();
             showMessage("Receipt Error", e.getMessage());
         }
     };
 
-    // ================= GENERATE RECEIPT =================
+    // GENERATE RECEIPT
 
     generateButton.setOnAction(event -> {
 
@@ -6762,9 +6897,10 @@ private void showOwnerReceipts(BorderPane root) {
         try {
             paymentId = Long.parseLong(paymentIdText.trim());
         } catch (NumberFormatException e) {
-
-            showMessage("Invalid Payment ID",
-                "Please enter a valid numeric Payment ID.");
+            showMessage(
+                "Invalid Payment ID",
+                "Please enter a valid numeric Payment ID."
+            );
             return;
         }
 
@@ -6809,8 +6945,6 @@ private void showOwnerReceipts(BorderPane root) {
 
             try {
 
-                // LOCK RECEIPTS TABLE
-
                 try (java.sql.Statement lock =
                         conn.createStatement()) {
 
@@ -6818,8 +6952,6 @@ private void showOwnerReceipts(BorderPane root) {
                         "LOCK TABLE receipts IN EXCLUSIVE MODE"
                     );
                 }
-
-                // CHECK PAYMENT STATUS
 
                 String paymentStatus = null;
 
@@ -6829,7 +6961,6 @@ private void showOwnerReceipts(BorderPane root) {
                     ps.setLong(1, paymentId);
 
                     try (java.sql.ResultSet rs = ps.executeQuery()) {
-
                         if (rs.next()) {
                             paymentStatus = rs.getString("payment_status");
                         }
@@ -6837,28 +6968,22 @@ private void showOwnerReceipts(BorderPane root) {
                 }
 
                 if (paymentStatus == null) {
-
                     conn.rollback();
-
-                    showMessage("Payment Not Found",
-                        "No payment exists with this ID.");
-
+                    showMessage(
+                        "Payment Not Found",
+                        "No payment exists with this ID."
+                    );
                     return;
                 }
-
-                // COMPLETED IS STORED AS APPROVED IN THE INTERFACE
 
                 if (!"COMPLETED".equalsIgnoreCase(paymentStatus)) {
-
                     conn.rollback();
-
-                    showMessage("Payment Not Approved",
-                        "A receipt can only be generated for an approved payment.");
-
+                    showMessage(
+                        "Payment Not Approved",
+                        "A receipt can only be generated for an approved payment."
+                    );
                     return;
                 }
-
-                // CHECK DUPLICATE RECEIPT
 
                 try (java.sql.PreparedStatement ps =
                         conn.prepareStatement(checkReceipt)) {
@@ -6866,20 +6991,16 @@ private void showOwnerReceipts(BorderPane root) {
                     ps.setLong(1, paymentId);
 
                     try (java.sql.ResultSet rs = ps.executeQuery()) {
-
                         if (rs.next()) {
-
                             conn.rollback();
-
-                            showMessage("Receipt Exists",
-                                "A receipt already exists for this payment.");
-
+                            showMessage(
+                                "Receipt Exists",
+                                "A receipt already exists for this payment."
+                            );
                             return;
                         }
                     }
                 }
-
-                // GENERATE RECEIPT ID
 
                 long receiptId = 1;
 
@@ -6892,16 +7013,12 @@ private void showOwnerReceipts(BorderPane root) {
                     }
                 }
 
-                // GENERATE RECEIPT NUMBER
-
                 String receiptNumber =
                     "RCT-" +
                     java.time.LocalDate.now().format(
                         java.time.format.DateTimeFormatter.BASIC_ISO_DATE
                     ) +
                     "-" + paymentId;
-
-                // INSERT RECEIPT
 
                 try (java.sql.PreparedStatement ps =
                         conn.prepareStatement(insertSql)) {
@@ -6916,30 +7033,29 @@ private void showOwnerReceipts(BorderPane root) {
 
                 conn.commit();
 
-                showMessage("Success",
+                showMessage(
+                    "Success",
                     "Receipt generated successfully.\n" +
-                    "Receipt Number: " + receiptNumber);
+                    "Receipt Number: " + receiptNumber
+                );
 
                 loadReceipts.run();
 
             } catch (java.sql.SQLException e) {
-
                 conn.rollback();
                 throw e;
 
             } finally {
-
                 conn.setAutoCommit(true);
             }
 
         } catch (java.sql.SQLException e) {
-
             e.printStackTrace();
             showMessage("Receipt Error", e.getMessage());
         }
     });
 
-    // ================= VIEW RECEIPT =================
+    // VIEW RECEIPT
 
     viewButton.setOnAction(event -> {
 
@@ -6947,10 +7063,10 @@ private void showOwnerReceipts(BorderPane root) {
             table.getSelectionModel().getSelectedItem();
 
         if (selected == null) {
-
-            showMessage("Selection Required",
-                "Please select a receipt first.");
-
+            showMessage(
+                "Selection Required",
+                "Please select a receipt first."
+            );
             return;
         }
 
@@ -6978,48 +7094,27 @@ private void showOwnerReceipts(BorderPane root) {
         alert.showAndWait();
     });
 
-    // ================= SEARCH AND REFRESH =================
+    searchButton.setOnAction(event -> loadReceipts.run());
 
-    searchButton.setOnAction(event ->
-        loadReceipts.run()
-    );
-
-    searchField.setOnAction(event ->
-        loadReceipts.run()
-    );
+    searchField.setOnAction(event -> loadReceipts.run());
 
     refreshButton.setOnAction(event -> {
-
         searchField.clear();
         loadReceipts.run();
     });
 
-    // ================= PAGE LAYOUT =================
-
     HBox searchBar = new HBox(
-        10,
-        searchField,
-        searchButton,
-        refreshButton
+        10, searchField, searchButton, refreshButton, downloadButton
     );
-
     searchBar.setAlignment(Pos.CENTER_LEFT);
 
     HBox actionBar = new HBox(
-        10,
-        generateButton,
-        viewButton
+        10, generateButton, viewButton
     );
-
     actionBar.setAlignment(Pos.CENTER_LEFT);
-
+     
     VBox page = new VBox(
-        18,
-        heading,
-        subtitle,
-        searchBar,
-        actionBar,
-        table
+        18, heading, subtitle, searchBar, actionBar, table
     );
 
     page.setPadding(new Insets(25));
@@ -7032,6 +7127,10 @@ private void showOwnerReceipts(BorderPane root) {
     loadReceipts.run();
 }
 
+
+// ============================================================
+// CUSTOMER INTERVIEWS
+// ============================================================
 
 private void showClientInterviews(BorderPane root) {
 
@@ -7072,7 +7171,7 @@ private void showClientInterviews(BorderPane root) {
         "Interview Type",
         "Location",
         "Status",
-        "Owner Notes",
+        "Admin Notes",
         "Created At"
     };
 
@@ -7097,7 +7196,6 @@ private void showClientInterviews(BorderPane root) {
         TableView.UNCONSTRAINED_RESIZE_POLICY
     );
 
-    // LOAD CLIENT INTERVIEWS
     Runnable loadInterviews = () -> {
 
         table.getItems().clear();
@@ -7145,7 +7243,6 @@ private void showClientInterviews(BorderPane root) {
             }
 
         } catch (java.sql.SQLException e) {
-
             e.printStackTrace();
 
             showMessage(
@@ -7155,19 +7252,16 @@ private void showClientInterviews(BorderPane root) {
         }
     };
 
-    // VIEW INTERVIEW DETAILS
     viewButton.setOnAction(event -> {
 
         String[] selected =
             table.getSelectionModel().getSelectedItem();
 
         if (selected == null) {
-
             showMessage(
                 "Selection Required",
                 "Please select an interview first."
             );
-
             return;
         }
 
@@ -7178,7 +7272,7 @@ private void showClientInterviews(BorderPane root) {
             "\nInterview Type: " + selected[2] +
             "\nLocation: " + selected[3] +
             "\nStatus: " + selected[4] +
-            "\nOwner Notes: " + selected[5] +
+            "\nAdmin Notes: " + selected[5] +
             "\nCreated At: " + selected[6];
 
         javafx.scene.control.Alert alert =
@@ -7189,24 +7283,15 @@ private void showClientInterviews(BorderPane root) {
         alert.setTitle("My Interview");
         alert.setHeaderText("INTERVIEW DETAILS");
         alert.setContentText(details);
-
         alert.showAndWait();
     });
 
-    // REFRESH
-    refreshButton.setOnAction(event -> {
-        loadInterviews.run();
-    });
+    refreshButton.setOnAction(event -> loadInterviews.run());
 
-    HBox top = new HBox(
-        20, title, refreshButton
-    );
+    HBox top = new HBox(20, title, refreshButton);
     top.setAlignment(Pos.CENTER_LEFT);
 
-    HBox actionBar = new HBox(
-        10, viewButton
-    );
-
+    HBox actionBar = new HBox(10, viewButton);
     actionBar.setAlignment(Pos.CENTER_LEFT);
 
     VBox page = new VBox(
@@ -7222,6 +7307,11 @@ private void showClientInterviews(BorderPane root) {
 
     loadInterviews.run();
 }
+
+
+// ============================================================
+// CUSTOMER PAYMENTS
+// ============================================================
 
 
 private void showClientPayments(BorderPane root) {
@@ -7263,6 +7353,8 @@ private void showClientPayments(BorderPane root) {
         "-fx-padding: 10 20;"
     );
 
+    // ================= PAYMENT TABLE =================
+
     TableView<String[]> table = new TableView<>();
 
     String[] headings = {
@@ -7296,7 +7388,8 @@ private void showClientPayments(BorderPane root) {
         TableView.UNCONSTRAINED_RESIZE_POLICY
     );
 
-    // LOAD CLIENT PAYMENTS
+    // ================= LOAD PAYMENTS =================
+
     Runnable loadPayments = () -> {
 
         table.getItems().clear();
@@ -7311,35 +7404,25 @@ private void showClientPayments(BorderPane root) {
             "ORDER BY p.payment_date DESC";
 
         try (java.sql.Connection con =
-                DBConnection.getConnection()) {
+                DBConnection.getConnection();
+             java.sql.PreparedStatement pst =
+                con.prepareStatement(sql)) {
 
-            if (con == null) {
-                throw new java.sql.SQLException(
-                    "Database connection failed."
-                );
-            }
+            pst.setLong(1, currentUserId);
 
-            try (java.sql.PreparedStatement pst =
-                    con.prepareStatement(sql)) {
+            try (java.sql.ResultSet rs = pst.executeQuery()) {
 
-                pst.setLong(1, currentUserId);
+                while (rs.next()) {
 
-                try (java.sql.ResultSet rs = pst.executeQuery()) {
-
-                    while (rs.next()) {
-
-                        String[] row = {
-                            rs.getString("payment_id"),
-                            rs.getString("summary_id"),
-                            rs.getString("amount"),
-                            rs.getString("payment_method"),
-                            rs.getString("transaction_reference"),
-                            rs.getString("payment_status"),
-                            rs.getString("payment_date")
-                        };
-
-                        table.getItems().add(row);
-                    }
+                    table.getItems().add(new String[]{
+                        rs.getString("payment_id"),
+                        rs.getString("summary_id"),
+                        rs.getString("amount"),
+                        rs.getString("payment_method"),
+                        rs.getString("transaction_reference"),
+                        rs.getString("payment_status"),
+                        rs.getString("payment_date")
+                    });
                 }
             }
 
@@ -7349,45 +7432,51 @@ private void showClientPayments(BorderPane root) {
 
             showMessage(
                 "Database Error",
-                "Could not load your payments: " + e.getMessage()
+                "Could not load payments: " + e.getMessage()
             );
         }
     };
 
-    // MAKE PAYMENT
+    // ================= MAKE PAYMENT BY PAYMENT ID =================
+
     makePaymentButton.setOnAction(event -> {
 
-        javafx.scene.control.TextInputDialog summaryDialog =
+        javafx.scene.control.TextInputDialog paymentDialog =
             new javafx.scene.control.TextInputDialog();
 
-        summaryDialog.setTitle("Make Payment");
-        summaryDialog.setHeaderText("CLIENT TAX PAYMENT");
-        summaryDialog.setContentText(
-            "Enter your approved Tax Summary ID:"
+        paymentDialog.setTitle("Make Payment");
+        paymentDialog.setHeaderText("PAYMENT BY PAYMENT ID");
+
+        paymentDialog.setContentText(
+            "Enter your Payment ID:"
         );
 
-        String summaryText =
-            summaryDialog.showAndWait().orElse(null);
+        String paymentText =
+            paymentDialog.showAndWait().orElse(null);
 
-        if (summaryText == null ||
-                summaryText.trim().isEmpty()) {
+        if (paymentText == null ||
+                paymentText.trim().isEmpty()) {
             return;
         }
 
-        long summaryId;
+        long paymentId;
 
         try {
-            summaryId = Long.parseLong(summaryText.trim());
+
+            paymentId = Long.parseLong(paymentText.trim());
+
         } catch (NumberFormatException e) {
 
             showMessage(
-                "Invalid Summary ID",
-                "Please enter a valid numeric Summary ID."
+                "Invalid Payment ID",
+                "Please enter a valid numeric Payment ID."
             );
+
             return;
         }
 
-        // SELECT PAYMENT METHOD
+        // ================= PAYMENT METHOD =================
+
         java.util.List<String> methods =
             java.util.Arrays.asList(
                 "CASH",
@@ -7403,7 +7492,9 @@ private void showClientPayments(BorderPane root) {
 
         methodDialog.setTitle("Payment Method");
         methodDialog.setHeaderText("SELECT PAYMENT METHOD");
-        methodDialog.setContentText("Choose your payment method:");
+        methodDialog.setContentText(
+            "Choose your payment method:"
+        );
 
         String method =
             methodDialog.showAndWait().orElse(null);
@@ -7412,12 +7503,14 @@ private void showClientPayments(BorderPane root) {
             return;
         }
 
-        // TRANSACTION REFERENCE
+        // ================= TRANSACTION REFERENCE =================
+
         javafx.scene.control.TextInputDialog referenceDialog =
             new javafx.scene.control.TextInputDialog();
 
         referenceDialog.setTitle("Transaction Reference");
         referenceDialog.setHeaderText("PAYMENT REFERENCE");
+
         referenceDialog.setContentText(
             "Enter transaction reference (optional):"
         );
@@ -7436,36 +7529,32 @@ private void showClientPayments(BorderPane root) {
         }
 
         if (reference != null && reference.length() > 255) {
+
             showMessage(
                 "Invalid Reference",
                 "Transaction reference is too long."
             );
+
             return;
         }
 
-        String summarySql =
-            "SELECT ts.tax_amount, c.client_id, c.tin_number " +
-            "FROM tax_summaries ts " +
-            "JOIN clients c ON ts.client_id = c.client_id " +
-            "WHERE ts.summary_id = ? " +
+        // ================= FIND PAYMENT =================
+
+        String findSql =
+            "SELECT payment_id, payment_status " +
+            "FROM payments p " +
+            "JOIN clients c ON p.client_id = c.client_id " +
+            "WHERE p.payment_id = ? " +
             "AND c.user_id = ? " +
-            "AND ts.tax_status = 'APPROVED'";
+            "FOR UPDATE OF p";
 
-        String duplicateSql =
-            "SELECT COUNT(*) FROM payments " +
-            "WHERE summary_id = ? " +
-            "AND payment_status IN ('PENDING', 'COMPLETED')";
-
-        String nextIdSql =
-            "SELECT COALESCE(MAX(payment_id), 0) + 1 FROM payments";
-
-        String insertSql =
-            "INSERT INTO payments " +
-            "(payment_id, summary_id, client_id, amount, " +
-            "payment_method, transaction_reference, " +
-            "payment_status, payment_date, tin_number) " +
-            "VALUES (?, ?, ?, ?, ?, ?, 'PENDING', " +
-            "CURRENT_TIMESTAMP, ?)";
+        String updateSql =
+            "UPDATE payments " +
+            "SET payment_method = ?, " +
+            "transaction_reference = ?, " +
+            "payment_status = 'PENDING', " +
+            "payment_date = CURRENT_TIMESTAMP " +
+            "WHERE payment_id = ?";
 
         try (java.sql.Connection con =
                 DBConnection.getConnection()) {
@@ -7480,119 +7569,78 @@ private void showClientPayments(BorderPane root) {
 
             try {
 
-                // GET THE CLIENT'S OWN APPROVED TAX SUMMARY
-                long clientId;
-                String tinNumber;
-                java.math.BigDecimal amount;
+                String status;
 
                 try (java.sql.PreparedStatement pst =
-                        con.prepareStatement(summarySql)) {
+                        con.prepareStatement(findSql)) {
 
-                    pst.setLong(1, summaryId);
+                    pst.setLong(1, paymentId);
                     pst.setLong(2, currentUserId);
 
-                    try (java.sql.ResultSet rs = pst.executeQuery()) {
+                    try (java.sql.ResultSet rs =
+                            pst.executeQuery()) {
 
                         if (!rs.next()) {
 
                             con.rollback();
 
                             showMessage(
-                                "Tax Summary Not Found",
-                                "No approved tax summary with this ID " +
-                                "belongs to your account."
+                                "Payment Not Found",
+                                "This Payment ID does not exist " +
+                                "or does not belong to your account."
                             );
 
                             return;
                         }
 
-                        amount = rs.getBigDecimal("tax_amount");
-                        clientId = rs.getLong("client_id");
-                        tinNumber = rs.getString("tin_number");
+                        status = rs.getString("payment_status");
                     }
                 }
 
-                if (amount == null || amount.signum() <= 0) {
+                if ("COMPLETED".equalsIgnoreCase(status)) {
 
                     con.rollback();
 
                     showMessage(
-                        "Invalid Tax Amount",
-                        "Your approved tax summary has no payable amount."
+                        "Already Paid",
+                        "This payment has already been completed."
                     );
 
                     return;
                 }
 
-                // CHECK EXISTING PAYMENT
-                try (java.sql.PreparedStatement pst =
-                        con.prepareStatement(duplicateSql)) {
+                if ("CANCELLED".equalsIgnoreCase(status) ||
+                        "REJECTED".equalsIgnoreCase(status)) {
 
-                    pst.setLong(1, summaryId);
+                    con.rollback();
 
-                    try (java.sql.ResultSet rs = pst.executeQuery()) {
-
-                        if (rs.next() && rs.getInt(1) > 0) {
-
-                            con.rollback();
-
-                            showMessage(
-                                "Payment Already Submitted",
-                                "A pending or completed payment " +
-                                "already exists for this tax summary."
-                            );
-
-                            return;
-                        }
-                    }
-                }
-
-                // GENERATE PAYMENT ID SAFELY
-                try (java.sql.Statement lock =
-                        con.createStatement()) {
-
-                    lock.execute(
-                        "LOCK TABLE payments IN EXCLUSIVE MODE"
+                    showMessage(
+                        "Payment Unavailable",
+                        "This payment cannot be submitted. " +
+                        "Please contact the administrator."
                     );
+
+                    return;
                 }
 
-                long paymentId = 1;
-
                 try (java.sql.PreparedStatement pst =
-                        con.prepareStatement(nextIdSql);
-                     java.sql.ResultSet rs = pst.executeQuery()) {
+                        con.prepareStatement(updateSql)) {
 
-                    if (rs.next()) {
-                        paymentId = rs.getLong(1);
-                    }
-                }
-
-                // INSERT PAYMENT
-                try (java.sql.PreparedStatement pst =
-                        con.prepareStatement(insertSql)) {
-
-                    pst.setLong(1, paymentId);
-                    pst.setLong(2, summaryId);
-                    pst.setLong(3, clientId);
-                    pst.setBigDecimal(4, amount);
-                    pst.setString(5, method);
+                    pst.setString(1, method);
 
                     if (reference == null) {
-                        pst.setNull(
-                            6,
-                            java.sql.Types.VARCHAR
-                        );
+                        pst.setNull(2, java.sql.Types.VARCHAR);
                     } else {
-                        pst.setString(6, reference);
+                        pst.setString(2, reference);
                     }
 
-                    pst.setString(7, tinNumber);
+                    pst.setLong(3, paymentId);
 
-                    int inserted = pst.executeUpdate();
+                    int updated = pst.executeUpdate();
 
-                    if (inserted == 0) {
+                    if (updated != 1) {
                         throw new java.sql.SQLException(
-                            "Payment was not saved."
+                            "Payment could not be updated."
                         );
                     }
                 }
@@ -7601,9 +7649,9 @@ private void showClientPayments(BorderPane root) {
 
                 showMessage(
                     "Payment Submitted",
-                    "Payment submitted successfully.\n" +
+                    "Your payment was submitted successfully.\n\n" +
                     "Payment ID: " + paymentId +
-                    "\nAmount: " + amount +
+                    "\nPayment Method: " + method +
                     "\nStatus: PENDING"
                 );
 
@@ -7630,7 +7678,8 @@ private void showClientPayments(BorderPane root) {
         }
     });
 
-    // VIEW PAYMENT DETAILS
+    // ================= VIEW DETAILS =================
+
     viewButton.setOnAction(event -> {
 
         String[] selected =
@@ -7667,23 +7716,31 @@ private void showClientPayments(BorderPane root) {
         alert.showAndWait();
     });
 
-    // REFRESH
-    refreshButton.setOnAction(event -> {
-        loadPayments.run();
-    });
+    // ================= REFRESH =================
 
-    HBox top = new HBox(
-        20, title, refreshButton
+    refreshButton.setOnAction(event ->
+        loadPayments.run()
     );
+
+    // ================= PAGE LAYOUT =================
+
+    HBox top = new HBox(20, title, refreshButton);
     top.setAlignment(Pos.CENTER_LEFT);
 
     HBox actionBar = new HBox(
-        10, makePaymentButton, viewButton
+        10,
+        makePaymentButton,
+        viewButton
     );
+
     actionBar.setAlignment(Pos.CENTER_LEFT);
 
     VBox page = new VBox(
-        20, top, subtitle, actionBar, table
+        20,
+        top,
+        subtitle,
+        actionBar,
+        table
     );
 
     page.setPadding(new Insets(35));
@@ -7695,6 +7752,10 @@ private void showClientPayments(BorderPane root) {
 
     loadPayments.run();
 }
+
+// ============================================================
+// CUSTOMER RECEIPTS
+// ============================================================
 
 
 private void showClientReceipts(BorderPane root) {
@@ -7726,6 +7787,16 @@ private void showClientReceipts(BorderPane root) {
         "-fx-font-weight: bold;" +
         "-fx-padding: 10 20;"
     );
+
+    Button downloadButton = new Button("DOWNLOAD PDF");
+    downloadButton.setStyle(
+        "-fx-background-color: #198754;" +
+        "-fx-text-fill: white;" +
+        "-fx-font-weight: bold;" +
+        "-fx-padding: 10 20;"
+    );
+
+    // ================= RECEIPT TABLE =================
 
     TableView<String[]> table = new TableView<>();
 
@@ -7759,6 +7830,8 @@ private void showClientReceipts(BorderPane root) {
         table.getColumns().add(column);
     }
 
+    // ================= LOAD RECEIPTS =================
+
     Runnable loadReceipts = () -> {
 
         table.getItems().clear();
@@ -7773,24 +7846,17 @@ private void showClientReceipts(BorderPane root) {
             "WHERE c.user_id = ? " +
             "ORDER BY r.issued_at DESC";
 
-        try {
-
-            java.sql.Connection con =
-                DBConnection.getConnection();
+        try (java.sql.Connection con =
+                DBConnection.getConnection()) {
 
             if (con == null) {
-                showMessage(
-                    "Database Error",
-                    "Could not connect to the database."
+                throw new java.sql.SQLException(
+                    "Database connection failed."
                 );
-                return;
             }
 
-            try (
-                con;
-                java.sql.PreparedStatement pst =
-                    con.prepareStatement(sql)
-            ) {
+            try (java.sql.PreparedStatement pst =
+                    con.prepareStatement(sql)) {
 
                 pst.setLong(1, currentUserId);
 
@@ -7814,16 +7880,17 @@ private void showClientReceipts(BorderPane root) {
                 }
             }
 
-        } catch (Exception e) {
-
+        } catch (java.sql.SQLException e) {
             e.printStackTrace();
 
             showMessage(
                 "Database Error",
-                "Could not load your receipts."
+                "Could not load your receipts: " + e.getMessage()
             );
         }
     };
+
+    // ================= VIEW RECEIPT =================
 
     viewButton.setOnAction(event -> {
 
@@ -7860,16 +7927,47 @@ private void showClientReceipts(BorderPane root) {
         alert.showAndWait();
     });
 
-    refreshButton.setOnAction(event -> {
-        loadReceipts.run();
+    // ================= DOWNLOAD PDF =================
+
+    downloadButton.setOnAction(event -> {
+
+        String[] selected =
+            table.getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+            showMessage(
+                "Selection Required",
+                "Please select a receipt first."
+            );
+            return;
+        }
+
+        downloadReceiptPdf(selected, false);
     });
 
+    // ================= REFRESH =================
+
+    refreshButton.setOnAction(event -> loadReceipts.run());
+
+    // ================= PAGE LAYOUT =================
+
     HBox top = new HBox(
-        15, title, viewButton, refreshButton
+        15,
+        title,
+        viewButton,
+        refreshButton,
+        downloadButton
     );
+
     top.setAlignment(Pos.CENTER_LEFT);
 
-    VBox page = new VBox(20, top, subtitle, table);
+    VBox page = new VBox(
+        20,
+        top,
+        subtitle,
+        table
+    );
+
     page.setPadding(new Insets(35));
     page.setStyle("-fx-background-color: #F1F5F9;");
 
@@ -7881,12 +7979,16 @@ private void showClientReceipts(BorderPane root) {
 }
 
 
+// ============================================================
+// STAFF DASHBOARD
+// ============================================================
+
 private void showAdminDashboard() {
 
     BorderPane root = new BorderPane();
     root.setStyle("-fx-background-color: #F1F5F9;");
 
-    // ================= SIDEBAR =================
+    // SIDEBAR
 
     VBox sidebar = new VBox(15);
     sidebar.setPadding(new Insets(25, 15, 25, 15));
@@ -7900,7 +8002,7 @@ private void showAdminDashboard() {
         "-fx-text-fill: #D4AF37;"
     );
 
-    Label roleLabel = new Label("ADMIN PANEL");
+    Label roleLabel = new Label("STAFF PANEL");
     roleLabel.setStyle(
         "-fx-font-size: 13px;" +
         "-fx-text-fill: white;" +
@@ -7909,14 +8011,12 @@ private void showAdminDashboard() {
 
     sidebar.getChildren().addAll(logo, roleLabel);
 
-    // ================= CONTENT =================
+    // CONTENT
 
     BorderPane content = new BorderPane();
     content.setStyle("-fx-background-color: #F1F5F9;");
 
-    // ================= HEADER =================
-
-    Label welcome = new Label("Welcome, Administrator");
+    Label welcome = new Label("Welcome, Staff Member");
     welcome.setStyle(
         "-fx-font-size: 27px;" +
         "-fx-font-weight: bold;" +
@@ -7924,7 +8024,7 @@ private void showAdminDashboard() {
     );
 
     Label description = new Label(
-        "Manage taxpayer services and monitor tax activities."
+        "Manage assigned taxpayer services and monitor tax activities."
     );
     description.setStyle("-fx-text-fill: #64748B;");
 
@@ -7933,12 +8033,10 @@ private void showAdminDashboard() {
 
     content.setTop(header);
 
-    // ================= OVERVIEW =================
-
     VBox overview = new VBox(20);
     overview.setPadding(new Insets(10, 30, 30, 30));
 
-    Label heading = new Label("ADMIN DASHBOARD OVERVIEW");
+    Label heading = new Label("STAFF DASHBOARD OVERVIEW");
     heading.setStyle(
         "-fx-font-size: 23px;" +
         "-fx-font-weight: bold;" +
@@ -7955,26 +8053,28 @@ private void showAdminDashboard() {
     cards.setVgap(20);
 
     cards.add(createAdminStatCard(
-        "TOTAL CLIENTS",
+        "TOTAL CUSTOMERS",
         getAdminCount(
-            "SELECT COUNT(*) FROM users WHERE role = 'CLIENT'"
+            "SELECT COUNT(*) FROM users WHERE role = 'CUSTOMER'"
         ),
         "#101F3D"
     ), 0, 0);
 
     cards.add(createAdminStatCard(
-        "ACTIVE CLIENTS",
+        "ACTIVE CUSTOMERS",
         getAdminCount(
-            "SELECT COUNT(*) FROM users WHERE role = 'CLIENT' " +
+            "SELECT COUNT(*) FROM users " +
+            "WHERE role = 'CUSTOMER' " +
             "AND account_status = 'ACTIVE'"
         ),
         "#15803D"
     ), 1, 0);
 
     cards.add(createAdminStatCard(
-        "INACTIVE CLIENTS",
+        "INACTIVE CUSTOMERS",
         getAdminCount(
-            "SELECT COUNT(*) FROM users WHERE role = 'CLIENT' " +
+            "SELECT COUNT(*) FROM users " +
+            "WHERE role = 'CUSTOMER' " +
             "AND account_status = 'INACTIVE'"
         ),
         "#DC2626"
@@ -8014,7 +8114,7 @@ private void showAdminDashboard() {
 
     content.setCenter(overview);
 
-    // ================= NAVIGATION =================
+    // NAVIGATION
 
     Button dashboardBtn = createAdminButton("Dashboard");
     Button clientsBtn = createAdminButton("Manage Clients");
@@ -8029,7 +8129,6 @@ private void showAdminDashboard() {
         content.setCenter(overview);
     });
 
-    // Separate Admin client management page.
     clientsBtn.setOnAction(e -> showAdminClients(content));
 
     documentsBtn.setOnAction(e -> showOwnerDocuments(content));
@@ -8057,13 +8156,9 @@ private void showAdminDashboard() {
         receiptsBtn
     );
 
-    // ================= SPACER =================
-
     Region spacer = new Region();
     VBox.setVgrow(spacer, Priority.ALWAYS);
     sidebar.getChildren().add(spacer);
-
-    // ================= LOGOUT =================
 
     Button logoutBtn = new Button("LOGOUT");
     logoutBtn.setMaxWidth(Double.MAX_VALUE);
@@ -8083,21 +8178,21 @@ private void showAdminDashboard() {
 
     sidebar.getChildren().add(logoutBtn);
 
-    // ================= FINAL SCENE =================
-
     root.setLeft(sidebar);
     root.setCenter(content);
 
     Scene scene = new Scene(root, 1200, 750);
 
     primaryStage.setScene(scene);
-    primaryStage.setTitle("Admin Dashboard");
+    primaryStage.setTitle("Staff Dashboard");
     primaryStage.setMaximized(true);
     primaryStage.show();
 }
 
 
-// ================= ADMIN BUTTON =================
+// ============================================================
+// ADMIN BUTTON
+// ============================================================
 
 private Button createAdminButton(String text) {
 
@@ -8117,7 +8212,9 @@ private Button createAdminButton(String text) {
 }
 
 
-// ================= OVERVIEW CARD =================
+// ============================================================
+// ADMIN OVERVIEW CARD
+// ============================================================
 
 private VBox createAdminStatCard(
         String title,
@@ -8156,21 +8253,29 @@ private VBox createAdminStatCard(
 }
 
 
-// ================= DATABASE COUNT =================
+// ============================================================
+// DATABASE COUNT
+// ============================================================
 
 private long getAdminCount(String sql) {
 
     try (java.sql.Connection connection =
-             DBConnection.getConnection();
+             DBConnection.getConnection()) {
 
-         java.sql.PreparedStatement statement =
-             connection.prepareStatement(sql);
+        if (connection == null) {
+            throw new java.sql.SQLException(
+                "Database connection failed."
+            );
+        }
 
-         java.sql.ResultSet result =
-             statement.executeQuery()) {
+        try (java.sql.PreparedStatement statement =
+                 connection.prepareStatement(sql);
+             java.sql.ResultSet result =
+                 statement.executeQuery()) {
 
-        if (result.next()) {
-            return result.getLong(1);
+            if (result.next()) {
+                return result.getLong(1);
+            }
         }
 
     } catch (Exception e) {
@@ -8179,4 +8284,238 @@ private long getAdminCount(String sql) {
 
     return 0;
 }
+
+
+private void downloadReceiptPdf(String[] data, boolean isAdmin) {
+
+    // ================= FILE SAVE DIALOG =================
+
+    javafx.stage.FileChooser chooser =
+        new javafx.stage.FileChooser();
+
+    chooser.setTitle("Save Receipt as PDF");
+
+    chooser.getExtensionFilters().add(
+        new javafx.stage.FileChooser.ExtensionFilter(
+            "PDF Files", "*.pdf"
+        )
+    );
+
+    String receiptNumber = data[1];
+
+    chooser.setInitialFileName(
+        "Receipt_" + receiptNumber + ".pdf"
+    );
+
+    javafx.stage.Window window =
+        javafx.stage.Window.getWindows()
+            .stream()
+            .filter(javafx.stage.Window::isShowing)
+            .findFirst()
+            .orElse(null);
+
+    java.io.File file = chooser.showSaveDialog(window);
+
+    if (file == null) {
+        return;
+    }
+
+    // ================= RECEIPT INFORMATION =================
+
+    try {
+
+        java.util.List<String> lines =
+            new java.util.ArrayList<>();
+
+        lines.add("TAX MANAGEMENT SYSTEM");
+        lines.add("OFFICIAL PAYMENT RECEIPT");
+        lines.add("------------------------------------------");
+        lines.add("Receipt ID: " + data[0]);
+        lines.add("Receipt Number: " + data[1]);
+        lines.add("Payment ID: " + data[2]);
+
+        if (isAdmin) {
+
+            lines.add("Customer Name: " + data[3]);
+            lines.add("TIN Number: " + data[4]);
+            lines.add("Amount: " + data[5]);
+            lines.add("Payment Method: " + data[6]);
+            lines.add("Payment Status: " + data[7]);
+            lines.add("Issued At: " + data[8]);
+            lines.add("Receipt Notes: " + data[9]);
+
+        } else {
+
+            lines.add("Amount: " + data[3]);
+            lines.add("Payment Method: " + data[4]);
+            lines.add("Payment Status: " + data[5]);
+            lines.add("Issued At: " + data[6]);
+            lines.add("Receipt Notes: " + data[7]);
+        }
+
+        lines.add("------------------------------------------");
+        lines.add("Thank you for your payment.");
+
+        // ================= PDF CONTENT =================
+
+        StringBuilder stream = new StringBuilder();
+
+        stream.append("BT\n/F1 16 Tf\n50 790 Td\n");
+
+        boolean first = true;
+
+        for (String line : lines) {
+
+            if (!first) {
+                stream.append("0 -25 Td\n");
+            }
+
+            String safeLine = line
+                .replace("\\", "\\\\")
+                .replace("(", "\\(")
+                .replace(")", "\\)")
+                .replace("\r", " ")
+                .replace("\n", " ");
+
+            stream.append("(")
+                .append(safeLine)
+                .append(") Tj\n");
+
+            if (first) {
+                stream.append("/F1 11 Tf\n");
+                first = false;
+            }
+        }
+
+        stream.append("ET");
+
+        byte[] content =
+            stream.toString().getBytes(
+                java.nio.charset.StandardCharsets.ISO_8859_1
+            );
+
+        // ================= CREATE PDF FILE =================
+
+        java.io.ByteArrayOutputStream pdf =
+            new java.io.ByteArrayOutputStream();
+
+        java.util.List<Integer> offsets =
+            new java.util.ArrayList<>();
+
+        java.util.function.Consumer<String> write =
+            value -> {
+                try {
+                    pdf.write(
+                        value.getBytes(
+                            java.nio.charset.StandardCharsets.ISO_8859_1
+                        )
+                    );
+                } catch (java.io.IOException ex) {
+                    throw new RuntimeException(ex);
+                }
+            };
+
+        write.accept("%PDF-1.4\n");
+
+        offsets.add(pdf.size());
+
+        write.accept(
+            "1 0 obj\n" +
+            "<< /Type /Catalog /Pages 2 0 R >>\n" +
+            "endobj\n"
+        );
+
+        offsets.add(pdf.size());
+
+        write.accept(
+            "2 0 obj\n" +
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>\n" +
+            "endobj\n"
+        );
+
+        offsets.add(pdf.size());
+
+        write.accept(
+            "3 0 obj\n" +
+            "<< /Type /Page /Parent 2 0 R " +
+            "/MediaBox [0 0 595 842] " +
+            "/Resources << /Font << /F1 4 0 R >> >> " +
+            "/Contents 5 0 R >>\n" +
+            "endobj\n"
+        );
+
+        offsets.add(pdf.size());
+
+        write.accept(
+            "4 0 obj\n" +
+            "<< /Type /Font /Subtype /Type1 " +
+            "/BaseFont /Helvetica >>\n" +
+            "endobj\n"
+        );
+
+        offsets.add(pdf.size());
+
+        write.accept(
+            "5 0 obj\n" +
+            "<< /Length " + content.length + " >>\n" +
+            "stream\n"
+        );
+
+        pdf.write(content);
+
+        write.accept("\nendstream\nendobj\n");
+
+        // ================= PDF CROSS REFERENCE =================
+
+        int xrefPosition = pdf.size();
+
+        write.accept("xref\n0 6\n");
+        write.accept("0000000000 65535 f \n");
+
+        for (int offset : offsets) {
+
+            write.accept(
+                String.format(
+                    java.util.Locale.US,
+                    "%010d 00000 n \n",
+                    offset
+                )
+            );
+        }
+
+        write.accept(
+            "trailer\n" +
+            "<< /Size 6 /Root 1 0 R >>\n" +
+            "startxref\n" +
+            xrefPosition +
+            "\n%%EOF"
+        );
+
+        // ================= SAVE PDF =================
+
+        try (
+            java.io.FileOutputStream output =
+                new java.io.FileOutputStream(file)
+        ) {
+            pdf.writeTo(output);
+        }
+
+        showMessage(
+            "PDF Saved",
+            "Receipt PDF saved successfully:\n" +
+            file.getAbsolutePath()
+        );
+
+    } catch (Exception ex) {
+
+        ex.printStackTrace();
+
+        showMessage(
+            "PDF Error",
+            "Could not create receipt PDF: " +
+            ex.getMessage()
+        );
+    }
+}
+
 }
