@@ -38,6 +38,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import static tms.DBConnection.getConnection;
 import javafx.stage.FileChooser;
+import javafx.stage.DirectoryChooser;
 
 public class tms extends Application {
 
@@ -2911,11 +2912,15 @@ private void showOwnerLogin() {
 
 // ================= ADMIN DASHBOARD =================
 
+
+
 private void showOwnerDashboard() {
 
     BorderPane root = new BorderPane();
 
     root.setStyle("-fx-background-color: #F1F5F9;");
+
+    // ================= HEADER =================
 
     Label heading = new Label("TAX MANAGEMENT SYSTEM");
 
@@ -2926,12 +2931,13 @@ private void showOwnerDashboard() {
     );
 
     HBox header = new HBox(heading);
-
     header.setAlignment(Pos.CENTER_LEFT);
     header.setPadding(new Insets(22, 30, 22, 30));
     header.setStyle("-fx-background-color: #101F3D;");
 
     root.setTop(header);
+
+    // ================= SIDEBAR =================
 
     VBox sidebar = new VBox(15);
 
@@ -2949,6 +2955,8 @@ private void showOwnerDashboard() {
 
     sidebar.getChildren().add(menuTitle);
 
+    // ================= MENU ITEMS =================
+
     String[] menuItems = {
         "Dashboard",
         "Manage Customers",
@@ -2957,7 +2965,9 @@ private void showOwnerDashboard() {
         "Tax Summary",
         "Interviews",
         "Payments",
-        "Receipts"
+        "Receipts",
+        "Backup Management",
+        "Delete Management"
     };
 
     for (String item : menuItems) {
@@ -2966,12 +2976,35 @@ private void showOwnerDashboard() {
 
         button.setMaxWidth(Double.MAX_VALUE);
 
-        button.setStyle(
-            "-fx-background-color: #23395D;" +
-            "-fx-text-fill: white;" +
-            "-fx-font-size: 14px;" +
-            "-fx-padding: 12px;"
-        );
+        if (item.equals("Delete Management")) {
+
+            button.setStyle(
+                "-fx-background-color: #A83232;" +
+                "-fx-text-fill: white;" +
+                "-fx-font-size: 14px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 12px;"
+            );
+
+        } else if (item.equals("Backup Management")) {
+
+            button.setStyle(
+                "-fx-background-color: #D4AF37;" +
+                "-fx-text-fill: #101F3D;" +
+                "-fx-font-size: 14px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 12px;"
+            );
+
+        } else {
+
+            button.setStyle(
+                "-fx-background-color: #23395D;" +
+                "-fx-text-fill: white;" +
+                "-fx-font-size: 14px;" +
+                "-fx-padding: 12px;"
+            );
+        }
 
         button.setOnAction(event -> {
 
@@ -3006,11 +3039,21 @@ private void showOwnerDashboard() {
             } else if (item.equals("Receipts")) {
 
                 showOwnerReceipts(root);
+
+            } else if (item.equals("Backup Management")) {
+
+                showBackupManagement(root);
+
+            } else if (item.equals("Delete Management")) {
+
+                showDeleteManagement(root);
             }
         });
 
         sidebar.getChildren().add(button);
     }
+
+    // ================= REFRESH DASHBOARD =================
 
     Button refreshButton = new Button("REFRESH DASHBOARD");
 
@@ -3023,9 +3066,13 @@ private void showOwnerDashboard() {
         "-fx-padding: 12px;"
     );
 
-    refreshButton.setOnAction(event -> showOwnerOverview(root));
+    refreshButton.setOnAction(event -> {
+        showOwnerOverview(root);
+    });
 
     sidebar.getChildren().add(refreshButton);
+
+    // ================= LOGOUT =================
 
     Button logout = new Button("LOGOUT");
 
@@ -3039,15 +3086,36 @@ private void showOwnerDashboard() {
     );
 
     logout.setOnAction(event -> {
+
         currentUserId = -1;
+
         showWelcomePage();
     });
 
     sidebar.getChildren().add(logout);
 
-    root.setLeft(sidebar);
+    // ================= SET SIDEBAR =================
+
+   ScrollPane sidebarScroll = new ScrollPane(sidebar);
+
+sidebarScroll.setFitToWidth(true);
+sidebarScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+sidebarScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+
+sidebarScroll.setPrefWidth(250);
+
+sidebarScroll.setStyle(
+    "-fx-background: #101F3D;" +
+    "-fx-background-color: #101F3D;"
+);
+
+root.setLeft(sidebarScroll);
+
+    // ================= DEFAULT PAGE =================
 
     showOwnerOverview(root);
+
+    // ================= SCENE =================
 
     Scene scene = new Scene(root, 1150, 720);
 
@@ -3056,8 +3124,6 @@ private void showOwnerDashboard() {
     primaryStage.centerOnScreen();
 }
 
-
-// ================= ADMIN DASHBOARD OVERVIEW =================
 
 private void showOwnerOverview(BorderPane root) {
 
@@ -3345,6 +3411,7 @@ private VBox createOwnerModuleCard(
 
 // ================= ADMIN CUSTOMER AND STAFF MANAGEMENT =================
 
+
 private void showOwnerClients(BorderPane root) {
 
     Label heading = new Label("CUSTOMER AND STAFF MANAGEMENT");
@@ -3457,7 +3524,6 @@ private void showOwnerClients(BorderPane root) {
     };
 
     Button searchClientButton = new Button("SEARCH");
-
     searchClientButton.setOnAction(e -> loadClients.run());
 
     Button refreshClientsButton = new Button("REFRESH");
@@ -3551,10 +3617,7 @@ private void showOwnerClients(BorderPane root) {
                              con.prepareStatement(sql)) {
 
                         pst.setString(1, newStatus);
-                        pst.setLong(
-                            2,
-                            Long.parseLong(selected[0])
-                        );
+                        pst.setLong(2, Long.parseLong(selected[0]));
                         pst.setLong(3, currentUserId);
 
                         int updated = pst.executeUpdate();
@@ -3590,17 +3653,18 @@ private void showOwnerClients(BorderPane root) {
         });
     });
 
-    // ================= PROMOTE CUSTOMER TO STAFF =================
+    // ================= PERMANENTLY DELETE CUSTOMER =================
 
-    Button promoteButton = new Button("PROMOTE TO STAFF");
+    Button deleteCustomerButton =
+        new Button("PERMANENTLY DELETE CUSTOMER");
 
-    promoteButton.setStyle(
-        "-fx-background-color: #D4AF37;" +
-        "-fx-text-fill: #101F3D;" +
+    deleteCustomerButton.setStyle(
+        "-fx-background-color: #DC2626;" +
+        "-fx-text-fill: white;" +
         "-fx-font-weight: bold;"
     );
 
-    promoteButton.setOnAction(e -> {
+    deleteCustomerButton.setOnAction(e -> {
 
         String[] selected =
             clientTable.getSelectionModel().getSelectedItem();
@@ -3614,72 +3678,320 @@ private void showOwnerClients(BorderPane root) {
         }
 
         long clientId = Long.parseLong(selected[0]);
+        String customerName = selected[1];
 
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
 
-        confirm.setTitle("Promote Customer");
-        confirm.setHeaderText("Promote this customer to STAFF?");
+        confirm.setTitle("PERMANENT CUSTOMER DELETION");
+        confirm.setHeaderText("Are you absolutely sure?");
         confirm.setContentText(
-            "Name: " + selected[1] +
-            "\nThis user will become a staff member."
+            "Customer: " + customerName +
+            "\n\nThis will permanently delete:" +
+            "\n• Customer account" +
+            "\n• Financial information" +
+            "\n• Uploaded document records" +
+            "\n• Tax summaries" +
+            "\n• Interviews" +
+            "\n• Payments" +
+            "\n• Receipts" +
+            "\n• Taxpayer classifications" +
+            "\n\nThis action CANNOT be undone."
         );
 
         confirm.showAndWait().ifPresent(response -> {
 
-            if (response == ButtonType.OK) {
+            if (response != ButtonType.OK) {
+                return;
+            }
 
-                String sql =
-                    "UPDATE users SET role = 'STAFF' " +
-                    "WHERE user_id = (" +
-                    "SELECT user_id FROM clients WHERE client_id = ?) " +
-                    "AND role = 'CUSTOMER' " +
-                    "AND EXISTS (" +
-                    "SELECT 1 FROM users " +
-                    "WHERE user_id = ? AND role = 'ADMIN')";
+            java.util.List<String> documentPaths =
+                new java.util.ArrayList<>();
 
-                try (Connection con = DBConnection.getConnection()) {
+            boolean deleted = false;
 
-                    if (con == null) {
-                        throw new SQLException(
-                            "Database connection failed."
-                        );
-                    }
+            try (Connection con = DBConnection.getConnection()) {
+
+                if (con == null) {
+                    throw new SQLException(
+                        "Database connection failed."
+                    );
+                }
+
+                con.setAutoCommit(false);
+
+                try {
+
+                    // VERIFY ADMIN AND LOCK CUSTOMER
+
+                    String verifySql =
+                        "SELECT c.user_id " +
+                        "FROM clients c " +
+                        "JOIN users u ON c.user_id = u.user_id " +
+                        "WHERE c.client_id = ? " +
+                        "AND u.role = 'CUSTOMER' " +
+                        "AND EXISTS (" +
+                        "SELECT 1 FROM users " +
+                        "WHERE user_id = ? AND role = 'ADMIN') " +
+                        "FOR UPDATE OF c, u";
+
+                    long customerUserId;
 
                     try (PreparedStatement pst =
-                             con.prepareStatement(sql)) {
+                             con.prepareStatement(verifySql)) {
 
                         pst.setLong(1, clientId);
                         pst.setLong(2, currentUserId);
 
-                        int updated = pst.executeUpdate();
+                        try (ResultSet rs = pst.executeQuery()) {
 
-                        if (updated > 0) {
+                            if (!rs.next()) {
+                                throw new SQLException(
+                                    "Customer not found or ADMIN permission denied."
+                                );
+                            }
 
-                            new Alert(
-                                Alert.AlertType.INFORMATION,
-                                selected[1] + " is now a STAFF member."
-                            ).showAndWait();
-
-                            loadClients.run();
-                           
-
-                        } else {
-
-                            new Alert(
-                                Alert.AlertType.WARNING,
-                                "Promotion failed. Only ADMIN can promote customers."
-                            ).showAndWait();
+                            customerUserId = rs.getLong("user_id");
                         }
                     }
 
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
+                    // SAVE DOCUMENT FILE PATHS BEFORE DELETION
 
-                    new Alert(
-                        Alert.AlertType.ERROR,
-                        "Promotion error: " + ex.getMessage()
-                    ).showAndWait();
+                    String fileSql =
+                        "SELECT file_path FROM documents " +
+                        "WHERE client_id = ? AND file_path IS NOT NULL";
+
+                    try (PreparedStatement pst =
+                             con.prepareStatement(fileSql)) {
+
+                        pst.setLong(1, clientId);
+
+                        try (ResultSet rs = pst.executeQuery()) {
+
+                            while (rs.next()) {
+
+                                String path = rs.getString("file_path");
+
+                                if (path != null && !path.trim().isEmpty()) {
+                                    documentPaths.add(path);
+                                }
+                            }
+                        }
+                    }
+
+                    // 1. DELETE RECEIPTS
+
+                    String deleteReceipts =
+                        "DELETE FROM receipts " +
+                        "WHERE payment_id IN (" +
+                        "SELECT payment_id FROM payments " +
+                        "WHERE client_id = ?)";
+
+                    try (PreparedStatement pst =
+                             con.prepareStatement(deleteReceipts)) {
+
+                        pst.setLong(1, clientId);
+                        pst.executeUpdate();
+                    }
+
+                    // 2. DELETE PAYMENTS
+
+                    String deletePayments =
+                        "DELETE FROM payments WHERE client_id = ?";
+
+                    try (PreparedStatement pst =
+                             con.prepareStatement(deletePayments)) {
+
+                        pst.setLong(1, clientId);
+                        pst.executeUpdate();
+                    }
+
+                    // 3. DELETE DOCUMENT RECORDS
+
+                    String deleteDocuments =
+                        "DELETE FROM documents WHERE client_id = ?";
+
+                    try (PreparedStatement pst =
+                             con.prepareStatement(deleteDocuments)) {
+
+                        pst.setLong(1, clientId);
+                        pst.executeUpdate();
+                    }
+
+                    // 4. DELETE FINANCIAL INFORMATION
+
+                    String deleteFinancial =
+                        "DELETE FROM financial_information WHERE client_id = ?";
+
+                    try (PreparedStatement pst =
+                             con.prepareStatement(deleteFinancial)) {
+
+                        pst.setLong(1, clientId);
+                        pst.executeUpdate();
+                    }
+
+                    // 5. DELETE INTERVIEWS
+
+                    String deleteInterviews =
+                        "DELETE FROM interviews WHERE client_id = ?";
+
+                    try (PreparedStatement pst =
+                             con.prepareStatement(deleteInterviews)) {
+
+                        pst.setLong(1, clientId);
+                        pst.executeUpdate();
+                    }
+
+                    // 6. DELETE TAX SUMMARIES
+
+                    String deleteSummaries =
+                        "DELETE FROM tax_summaries WHERE client_id = ?";
+
+                    try (PreparedStatement pst =
+                             con.prepareStatement(deleteSummaries)) {
+
+                        pst.setLong(1, clientId);
+                        pst.executeUpdate();
+                    }
+
+                    // 7. DELETE TAXPAYER CLASSIFICATIONS
+
+                    String deleteClassifications =
+                        "DELETE FROM taxpayer_classifications " +
+                        "WHERE client_id = ?";
+
+                    try (PreparedStatement pst =
+                             con.prepareStatement(deleteClassifications)) {
+
+                        pst.setLong(1, clientId);
+                        pst.executeUpdate();
+                    }
+
+                    // 8. DELETE CUSTOMER PROFILE
+
+                    String deleteClient =
+                        "DELETE FROM clients WHERE client_id = ?";
+
+                    try (PreparedStatement pst =
+                             con.prepareStatement(deleteClient)) {
+
+                        pst.setLong(1, clientId);
+
+                        if (pst.executeUpdate() != 1) {
+                            throw new SQLException(
+                                "Could not delete customer profile."
+                            );
+                        }
+                    }
+
+                    // 9. DELETE CUSTOMER USER ACCOUNT
+
+                    String deleteUser =
+                        "DELETE FROM users " +
+                        "WHERE user_id = ? " +
+                        "AND role = 'CUSTOMER' " +
+                        "AND EXISTS (" +
+                        "SELECT 1 FROM users " +
+                        "WHERE user_id = ? AND role = 'ADMIN')";
+
+                    try (PreparedStatement pst =
+                             con.prepareStatement(deleteUser)) {
+
+                        pst.setLong(1, customerUserId);
+                        pst.setLong(2, currentUserId);
+
+                        if (pst.executeUpdate() != 1) {
+                            throw new SQLException(
+                                "Could not delete customer account. ADMIN permission required."
+                            );
+                        }
+                    }
+
+                    // COMMIT ALL DATABASE DELETIONS
+
+                    con.commit();
+                    deleted = true;
+
+                } catch (Exception ex) {
+
+                    con.rollback();
+                    throw ex;
+
+                } finally {
+
+                    con.setAutoCommit(true);
                 }
+
+            } catch (Exception ex) {
+
+                ex.printStackTrace();
+
+                new Alert(
+                    Alert.AlertType.ERROR,
+                    "Customer deletion failed:\n" + ex.getMessage() +
+                    "\n\nNo partial database deletion was committed."
+                ).showAndWait();
+
+                return;
+            }
+
+            // DELETE PHYSICAL FILES ONLY IF NO OTHER RECORD USES THEM
+
+            if (deleted) {
+
+                int filesDeleted = 0;
+
+                for (String path : documentPaths) {
+
+                    try (Connection fileCon =
+                             DBConnection.getConnection()) {
+
+                        String checkSql =
+                            "SELECT COUNT(*) FROM documents WHERE file_path = ?";
+
+                        boolean fileStillUsed = false;
+
+                        try (PreparedStatement pst =
+                                 fileCon.prepareStatement(checkSql)) {
+
+                            pst.setString(1, path);
+
+                            try (ResultSet rs = pst.executeQuery()) {
+
+                                if (rs.next()) {
+                                    fileStillUsed = rs.getLong(1) > 0;
+                                }
+                            }
+                        }
+
+                        if (!fileStillUsed) {
+
+                            java.nio.file.Path file =
+                                java.nio.file.Paths.get(path);
+
+                            if (java.nio.file.Files.deleteIfExists(file)) {
+                                filesDeleted++;
+                            }
+                        }
+
+                    } catch (Exception fileEx) {
+
+                        System.err.println(
+                            "Could not delete document file: " +
+                            path + " - " + fileEx.getMessage()
+                        );
+                    }
+                }
+
+                loadClients.run();
+              
+
+                new Alert(
+                    Alert.AlertType.INFORMATION,
+                    "Customer permanently deleted successfully." +
+                    "\n\nCustomer: " + customerName +
+                    "\nDocument files deleted: " + filesDeleted +
+                    "\n\nAll related database records were deleted."
+                ).showAndWait();
             }
         });
     });
@@ -3691,11 +4003,98 @@ private void showOwnerClients(BorderPane root) {
         refreshClientsButton
     );
 
+Button promoteButton = new Button("PROMOTE TO STAFF");
+
+promoteButton.setStyle(
+    "-fx-background-color: #D4AF37;" +
+    "-fx-text-fill: #101F3D;" +
+    "-fx-font-weight: bold;"
+);
+
+promoteButton.setOnAction(e -> {
+
+    String[] selected =
+        clientTable.getSelectionModel().getSelectedItem();
+
+    if (selected == null) {
+        new Alert(
+            Alert.AlertType.WARNING,
+            "Please select a customer first."
+        ).showAndWait();
+        return;
+    }
+
+    long clientId = Long.parseLong(selected[0]);
+
+    Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+
+    confirm.setTitle("Promote Customer");
+    confirm.setHeaderText("Promote this customer to STAFF?");
+    confirm.setContentText(
+        "Name: " + selected[1] +
+        "\nThis user will become a staff member."
+    );
+
+    confirm.showAndWait().ifPresent(response -> {
+
+        if (response == ButtonType.OK) {
+
+            String sql =
+                "UPDATE users SET role = 'STAFF' " +
+                "WHERE user_id = (" +
+                "SELECT user_id FROM clients WHERE client_id = ?) " +
+                "AND role = 'CUSTOMER' " +
+                "AND EXISTS (" +
+                "SELECT 1 FROM users " +
+                "WHERE user_id = ? AND role = 'ADMIN')";
+
+            try (Connection con = DBConnection.getConnection()) {
+
+                if (con == null) {
+                    throw new SQLException("Database connection failed.");
+                }
+
+                try (PreparedStatement pst = con.prepareStatement(sql)) {
+
+                    pst.setLong(1, clientId);
+                    pst.setLong(2, currentUserId);
+
+                    int updated = pst.executeUpdate();
+
+                    if (updated > 0) {
+                        new Alert(
+                            Alert.AlertType.INFORMATION,
+                            selected[1] + " is now a STAFF member."
+                        ).showAndWait();
+
+                        loadClients.run();
+
+                    } else {
+                        new Alert(
+                            Alert.AlertType.WARNING,
+                            "Promotion failed. Only ADMIN can promote customers."
+                        ).showAndWait();
+                    }
+                }
+
+            } catch (SQLException ex) {
+                ex.printStackTrace();
+
+                new Alert(
+                    Alert.AlertType.ERROR,
+                    "Promotion error: " + ex.getMessage()
+                ).showAndWait();
+            }
+        }
+    });
+});
+
     HBox clientActionBar = new HBox(
         10,
         viewProfileButton,
         promoteButton,
-        toggleStatusButton
+        toggleStatusButton,
+        deleteCustomerButton
     );
 
     VBox clientContent = new VBox(
@@ -3807,7 +4206,6 @@ private void showOwnerClients(BorderPane root) {
     };
 
     Button searchStaffButton = new Button("SEARCH");
-
     searchStaffButton.setOnAction(e -> loadStaff.run());
 
     Button refreshStaffButton = new Button("REFRESH");
@@ -3956,7 +4354,6 @@ private void showOwnerClients(BorderPane root) {
     loadClients.run();
     loadStaff.run();
 }
-
 
 // ================= STAFF CUSTOMER MANAGEMENT =================
 
@@ -4589,7 +4986,10 @@ private void resetClientPassword(long clientId) {
 
 
 
+
 private void showOwnerDocuments(BorderPane root) {
+
+    // ================= PAGE HEADING =================
 
     Label heading = new Label("DOCUMENT MANAGEMENT");
     heading.setStyle(
@@ -4599,8 +4999,9 @@ private void showOwnerDocuments(BorderPane root) {
     );
 
     Label description = new Label(
-        "Review, approve and manage documents submitted by customers."
+        "Review, approve, reject and permanently delete customer documents."
     );
+
     description.setStyle(
         "-fx-font-size: 14px;" +
         "-fx-text-fill: #64748B;"
@@ -4668,7 +5069,7 @@ private void showOwnerDocuments(BorderPane root) {
         TableView.CONSTRAINED_RESIZE_POLICY
     );
 
-    // LOAD DOCUMENTS
+    // ================= LOAD DOCUMENTS =================
 
     Runnable loadDocuments = () -> {
 
@@ -4704,20 +5105,14 @@ private void showOwnerDocuments(BorderPane root) {
 
                     while (rs.next()) {
 
-                        table.getItems().add(new String[] {
+                        table.getItems().add(new String[]{
 
                             String.valueOf(rs.getLong("document_id")),
-
                             rs.getString("full_name"),
-
                             rs.getString("document_name"),
-
                             rs.getString("document_type"),
-
                             rs.getString("upload_status"),
-
                             String.valueOf(rs.getTimestamp("uploaded_at")),
-
                             rs.getString("owner_comment") == null
                                 ? "No comment"
                                 : rs.getString("owner_comment")
@@ -4732,20 +5127,21 @@ private void showOwnerDocuments(BorderPane root) {
         }
     };
 
-    // SEARCH
+    // ================= SEARCH =================
 
     Button searchButton = new Button("SEARCH");
     searchButton.setOnAction(event -> loadDocuments.run());
 
-    // REFRESH
+    // ================= REFRESH =================
 
     Button refreshButton = new Button("REFRESH");
+
     refreshButton.setOnAction(event -> {
         searchField.clear();
         loadDocuments.run();
     });
 
-    // OPEN DOCUMENT
+    // ================= OPEN DOCUMENT =================
 
     Button openButton = new Button("OPEN DOCUMENT");
 
@@ -4785,16 +5181,21 @@ private void showOwnerDocuments(BorderPane root) {
                             return;
                         }
 
-                        File file = new File(filePath);
+                        java.io.File file = new java.io.File(filePath);
 
-                        if (file.exists() && Desktop.isDesktopSupported()) {
-                            Desktop.getDesktop().open(file);
+                        if (file.exists() &&
+                            java.awt.Desktop.isDesktopSupported()) {
+
+                            java.awt.Desktop.getDesktop().open(file);
+
                         } else {
+
                             showMessage("File Not Found",
                                 "The document file could not be opened.");
                         }
 
                     } else {
+
                         showMessage("Not Found",
                             "Document record was not found.");
                     }
@@ -4807,7 +5208,7 @@ private void showOwnerDocuments(BorderPane root) {
         }
     });
 
-    // APPROVE DOCUMENT
+    // ================= APPROVE DOCUMENT =================
 
     Button approveButton = new Button("APPROVE");
 
@@ -4889,7 +5290,7 @@ private void showOwnerDocuments(BorderPane root) {
         }
     });
 
-    // REJECT DOCUMENT
+    // ================= REJECT DOCUMENT =================
 
     Button rejectButton = new Button("REJECT");
 
@@ -4966,7 +5367,212 @@ private void showOwnerDocuments(BorderPane root) {
         });
     });
 
-    // PAGE LAYOUT
+    // ================= DELETE DOCUMENT =================
+
+    Button deleteButton = new Button("DELETE DOCUMENT");
+
+    deleteButton.setStyle(
+        "-fx-background-color: #991B1B;" +
+        "-fx-text-fill: white;" +
+        "-fx-font-weight: bold;"
+    );
+
+    deleteButton.setOnAction(event -> {
+
+        String[] selected =
+            table.getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+            showMessage("No Selection",
+                "Please select a document to delete.");
+            return;
+        }
+
+        // Confirm ADMIN permission
+        try (Connection con = getConnection()) {
+
+            if (con == null) {
+                throw new SQLException("Database connection failed.");
+            }
+
+            String roleSql =
+                "SELECT role FROM users WHERE user_id = ?";
+
+            try (PreparedStatement rolePs =
+                     con.prepareStatement(roleSql)) {
+
+                rolePs.setLong(1, currentUserId);
+
+                try (ResultSet roleRs = rolePs.executeQuery()) {
+
+                    if (!roleRs.next() ||
+                        !"ADMIN".equalsIgnoreCase(roleRs.getString("role"))) {
+
+                        showMessage("Access Denied",
+                            "Only ADMIN can permanently delete documents.");
+                        return;
+                    }
+                }
+            }
+
+        } catch (SQLException ex) {
+            showMessage("Permission Error", ex.getMessage());
+            return;
+        }
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+
+        confirm.setTitle("Delete Document");
+        confirm.setHeaderText("Permanently delete this document?");
+        confirm.setContentText(
+            "Customer: " + selected[1] +
+            "\nDocument: " + selected[2] +
+            "\n\nThe database record and its uploaded file will be deleted."
+        );
+
+        confirm.showAndWait().ifPresent(response -> {
+
+            if (response != ButtonType.OK) {
+                return;
+            }
+
+            String filePath = null;
+            boolean fileIsShared = false;
+
+            try (Connection con = getConnection()) {
+
+                if (con == null) {
+                    throw new SQLException("Database connection failed.");
+                }
+
+                con.setAutoCommit(false);
+
+                try {
+
+                    // Read file path and check whether another record uses it
+                    String selectSql =
+                        "SELECT file_path FROM documents " +
+                        "WHERE document_id = ? FOR UPDATE";
+
+                    try (PreparedStatement ps =
+                             con.prepareStatement(selectSql)) {
+
+                        ps.setLong(1, Long.parseLong(selected[0]));
+
+                        try (ResultSet rs = ps.executeQuery()) {
+
+                            if (!rs.next()) {
+                                throw new SQLException(
+                                    "Document record no longer exists."
+                                );
+                            }
+
+                            filePath = rs.getString("file_path");
+                        }
+                    }
+
+                    if (filePath != null && !filePath.trim().isEmpty()) {
+
+                        String sharedSql =
+                            "SELECT COUNT(*) FROM documents " +
+                            "WHERE file_path = ? AND document_id <> ?";
+
+                        try (PreparedStatement ps =
+                                 con.prepareStatement(sharedSql)) {
+
+                            ps.setString(1, filePath);
+                            ps.setLong(2, Long.parseLong(selected[0]));
+
+                            try (ResultSet rs = ps.executeQuery()) {
+                                if (rs.next()) {
+                                    fileIsShared = rs.getLong(1) > 0;
+                                }
+                            }
+                        }
+                    }
+
+                    // Delete only if the logged-in user is ADMIN
+                    String deleteSql =
+                        "DELETE FROM documents " +
+                        "WHERE document_id = ? " +
+                        "AND EXISTS (" +
+                        "SELECT 1 FROM users " +
+                        "WHERE user_id = ? AND role = 'ADMIN')";
+
+                    try (PreparedStatement ps =
+                             con.prepareStatement(deleteSql)) {
+
+                        ps.setLong(1, Long.parseLong(selected[0]));
+                        ps.setLong(2, currentUserId);
+
+                        int deleted = ps.executeUpdate();
+
+                        if (deleted == 0) {
+                            throw new SQLException(
+                                "Deletion failed. ADMIN permission is required."
+                            );
+                        }
+                    }
+
+                    con.commit();
+
+                } catch (Exception ex) {
+
+                    con.rollback();
+                    throw ex;
+
+                } finally {
+
+                    con.setAutoCommit(true);
+                }
+
+                // Delete physical file after successful database commit
+                boolean fileDeleted = false;
+
+                if (filePath != null && !filePath.trim().isEmpty()
+                    && !fileIsShared) {
+
+                    java.nio.file.Path path =
+                        java.nio.file.Paths.get(filePath);
+
+                    if (java.nio.file.Files.isRegularFile(path)) {
+                        fileDeleted =
+                            java.nio.file.Files.deleteIfExists(path);
+                    }
+                }
+
+                if (fileIsShared) {
+
+                    showMessage("Document Deleted",
+                        "Database record deleted. The physical file was kept " +
+                        "because another document record uses it.");
+
+                } else if (fileDeleted) {
+
+                    showMessage("Document Deleted",
+                        "Document record and uploaded file deleted successfully.");
+
+                } else {
+
+                    showMessage("Document Record Deleted",
+                        "Database record deleted. No physical file was found " +
+                        "or the file could not be deleted.");
+                }
+
+                loadDocuments.run();
+
+            } catch (Exception ex) {
+
+                ex.printStackTrace();
+
+                showMessage("Delete Error",
+                    "Could not complete document deletion: " +
+                    ex.getMessage());
+            }
+        });
+    });
+
+    // ================= PAGE LAYOUT =================
 
     HBox searchRow = new HBox(
         10,
@@ -4979,7 +5585,8 @@ private void showOwnerDocuments(BorderPane root) {
         12,
         openButton,
         approveButton,
-        rejectButton
+        rejectButton,
+        deleteButton
     );
 
     VBox page = new VBox(
@@ -5013,6 +5620,63 @@ private void showOwnerTaxSummary(BorderPane root) {
     TextField searchField = new TextField();
     searchField.setPromptText("Search customer name...");
     searchField.setPrefWidth(250);
+
+    Button searchButton = new Button("SEARCH");
+    Button refreshButton = new Button("REFRESH");
+    Button newButton = new Button("NEW TAX SUMMARY");
+    Button approveButton = new Button("APPROVE");
+    Button rejectButton = new Button("REJECT");
+    Button deleteButton = new Button("DELETE SUMMARY");
+
+    approveButton.setStyle(
+        "-fx-background-color: #15803D;" +
+        "-fx-text-fill: white;"
+    );
+
+    rejectButton.setStyle(
+        "-fx-background-color: #DC2626;" +
+        "-fx-text-fill: white;"
+    );
+
+    deleteButton.setStyle(
+        "-fx-background-color: #991B1B;" +
+        "-fx-text-fill: white;" +
+        "-fx-font-weight: bold;"
+    );
+
+    // CHECK WHETHER CURRENT USER IS ADMIN
+    boolean isAdmin = false;
+
+    try (Connection conn = getConnection()) {
+
+        if (conn == null) {
+            throw new SQLException("Database connection failed.");
+        }
+
+        String roleSQL =
+            "SELECT role FROM users WHERE user_id = ?";
+
+        try (PreparedStatement ps = conn.prepareStatement(roleSQL)) {
+
+            ps.setLong(1, currentUserId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+                    isAdmin = "ADMIN".equalsIgnoreCase(
+                        rs.getString("role")
+                    );
+                }
+            }
+        }
+
+    } catch (SQLException e) {
+        e.printStackTrace();
+        showMessage("Permission Error", e.getMessage());
+    }
+
+    deleteButton.setVisible(isAdmin);
+    deleteButton.setManaged(isAdmin);
 
     TableView<String[]> table = new TableView<>();
 
@@ -5049,7 +5713,7 @@ private void showOwnerTaxSummary(BorderPane root) {
         TableView.CONSTRAINED_RESIZE_POLICY
     );
 
-    // LOAD SUMMARIES
+    // LOAD TAX SUMMARIES
 
     Runnable loadSummaries = () -> {
 
@@ -5063,11 +5727,11 @@ private void showOwnerTaxSummary(BorderPane root) {
             "FROM tax_summaries ts " +
             "JOIN clients c ON ts.client_id = c.client_id " +
             "JOIN users u ON c.user_id = u.user_id " +
-            "LEFT JOIN LATERAL ( " +
-            "    SELECT payment_id, payment_status " +
-            "    FROM payments " +
-            "    WHERE summary_id = ts.summary_id " +
-            "    ORDER BY payment_id DESC LIMIT 1 " +
+            "LEFT JOIN LATERAL (" +
+            "SELECT payment_id, payment_status " +
+            "FROM payments " +
+            "WHERE summary_id = ts.summary_id " +
+            "ORDER BY payment_id DESC LIMIT 1" +
             ") p ON TRUE " +
             "WHERE u.role = 'CUSTOMER' " +
             "AND LOWER(u.full_name) LIKE ? " +
@@ -5130,25 +5794,22 @@ private void showOwnerTaxSummary(BorderPane root) {
 
     // SEARCH
 
-    Button searchButton = new Button("SEARCH");
-    searchButton.setOnAction(event -> loadSummaries.run());
+    searchButton.setOnAction(event ->
+        loadSummaries.run()
+    );
+
+    searchField.setOnAction(event ->
+        loadSummaries.run()
+    );
 
     // REFRESH
 
-    Button refreshButton = new Button("REFRESH");
     refreshButton.setOnAction(event -> {
         searchField.clear();
         loadSummaries.run();
     });
 
-    // APPROVE
-
-    Button approveButton = new Button("APPROVE");
-
-    approveButton.setStyle(
-        "-fx-background-color: #15803D;" +
-        "-fx-text-fill: white;"
-    );
+    // APPROVE TAX SUMMARY
 
     approveButton.setOnAction(event -> {
 
@@ -5156,18 +5817,19 @@ private void showOwnerTaxSummary(BorderPane root) {
             table.getSelectionModel().getSelectedItem();
 
         if (selected == null) {
-            showMessage("Selection",
-                "Select a tax summary first.");
+            showMessage("Selection", "Select a tax summary first.");
             return;
         }
 
-        if (!selected[6].equals("PENDING")) {
-            showMessage("Status",
-                "Only pending summaries can be approved.");
+        if (!"PENDING".equalsIgnoreCase(selected[6])) {
+            showMessage(
+                "Status",
+                "Only pending summaries can be approved."
+            );
             return;
         }
 
-        String paymentId = "";
+        String paymentId = null;
 
         try (Connection con = getConnection()) {
 
@@ -5178,8 +5840,6 @@ private void showOwnerTaxSummary(BorderPane root) {
             con.setAutoCommit(false);
 
             try {
-
-                // GET SUMMARY AND LOCK ITS ROW
 
                 String checkSql =
                     "SELECT ts.tax_amount, ts.client_id, ts.tax_status, " +
@@ -5205,7 +5865,9 @@ private void showOwnerTaxSummary(BorderPane root) {
                             );
                         }
 
-                        if (!"PENDING".equals(rs.getString("tax_status"))) {
+                        if (!"PENDING".equalsIgnoreCase(
+                                rs.getString("tax_status"))) {
+
                             throw new SQLException(
                                 "This tax summary is no longer pending."
                             );
@@ -5219,11 +5881,9 @@ private void showOwnerTaxSummary(BorderPane root) {
 
                 if (taxAmount == null || taxAmount.signum() <= 0) {
                     throw new SQLException(
-                        "Tax amount must be greater than zero to create a payment."
+                        "Tax amount must be greater than zero."
                     );
                 }
-
-                // APPROVE TAX SUMMARY
 
                 String approveSql =
                     "UPDATE tax_summaries " +
@@ -5243,8 +5903,6 @@ private void showOwnerTaxSummary(BorderPane root) {
                     }
                 }
 
-                // CHECK EXISTING PAYMENT
-
                 String checkPaymentSql =
                     "SELECT payment_id FROM payments " +
                     "WHERE summary_id = ? " +
@@ -5262,8 +5920,6 @@ private void showOwnerTaxSummary(BorderPane root) {
                         }
                     }
                 }
-
-                // CREATE PAYMENT IF IT DOES NOT EXIST
 
                 if (paymentId == null || paymentId.isEmpty()) {
 
@@ -5321,20 +5977,12 @@ private void showOwnerTaxSummary(BorderPane root) {
             }
 
         } catch (Exception e) {
-
             e.printStackTrace();
             showMessage("Approval Error", e.getMessage());
         }
     });
 
-    // REJECT
-
-    Button rejectButton = new Button("REJECT");
-
-    rejectButton.setStyle(
-        "-fx-background-color: #DC2626;" +
-        "-fx-text-fill: white;"
-    );
+    // REJECT TAX SUMMARY
 
     rejectButton.setOnAction(event -> {
 
@@ -5342,14 +5990,15 @@ private void showOwnerTaxSummary(BorderPane root) {
             table.getSelectionModel().getSelectedItem();
 
         if (selected == null) {
-            showMessage("Selection",
-                "Select a tax summary first.");
+            showMessage("Selection", "Select a tax summary first.");
             return;
         }
 
-        if (!selected[6].equals("PENDING")) {
-            showMessage("Status",
-                "Only pending summaries can be rejected.");
+        if (!"PENDING".equalsIgnoreCase(selected[6])) {
+            showMessage(
+                "Status",
+                "Only pending summaries can be rejected."
+            );
             return;
         }
 
@@ -5361,30 +6010,39 @@ private void showOwnerTaxSummary(BorderPane root) {
         dialog.showAndWait().ifPresent(reason -> {
 
             if (reason.trim().isEmpty()) {
-                showMessage("Missing Reason",
-                    "Enter a rejection reason.");
+                showMessage(
+                    "Missing Reason",
+                    "Enter a rejection reason."
+                );
                 return;
             }
 
             String sql =
-                "UPDATE tax_summaries SET tax_status = 'REJECTED', " +
-                "owner_comment = ? " +
+                "UPDATE tax_summaries " +
+                "SET tax_status = 'REJECTED', owner_comment = ? " +
                 "WHERE summary_id = ? AND tax_status = 'PENDING'";
 
-            try (Connection con = getConnection();
-                 PreparedStatement ps = con.prepareStatement(sql)) {
+            try (Connection con = getConnection()) {
 
-                ps.setString(1, reason.trim());
-                ps.setLong(2, Long.parseLong(selected[0]));
+                if (con == null) {
+                    throw new SQLException("Database connection failed.");
+                }
 
-                int updated = ps.executeUpdate();
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
 
-                if (updated > 0) {
-                    showMessage("Success",
-                        "Tax summary rejected.");
-                } else {
-                    showMessage("Not Updated",
-                        "The tax summary status has changed.");
+                    ps.setString(1, reason.trim());
+                    ps.setLong(2, Long.parseLong(selected[0]));
+
+                    int updated = ps.executeUpdate();
+
+                    if (updated > 0) {
+                        showMessage("Success", "Tax summary rejected.");
+                    } else {
+                        showMessage(
+                            "Not Updated",
+                            "The tax summary status has changed."
+                        );
+                    }
                 }
 
                 loadSummaries.run();
@@ -5396,12 +6054,199 @@ private void showOwnerTaxSummary(BorderPane root) {
         });
     });
 
+    // DELETE TAX SUMMARY - ADMIN ONLY
+
+    deleteButton.setOnAction(event -> {
+
+        String[] selected =
+            table.getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+            showMessage(
+                "Selection",
+                "Select a tax summary to delete."
+            );
+            return;
+        }
+
+        Alert confirmation = new Alert(
+            Alert.AlertType.CONFIRMATION
+        );
+
+        confirmation.setTitle("Permanent Deletion");
+        confirmation.setHeaderText("Delete this tax summary?");
+        confirmation.setContentText(
+            "Customer: " + selected[1] +
+            "\nTax Year: " + selected[2] +
+            "\nTax Amount: " + selected[5] +
+            "\n\nRelated payments and receipts will also be deleted." +
+            "\nThis action cannot be undone."
+        );
+
+        if (confirmation.showAndWait().orElse(ButtonType.CANCEL)
+                != ButtonType.OK) {
+            return;
+        }
+
+        try (Connection con = getConnection()) {
+
+            if (con == null) {
+                throw new SQLException("Database connection failed.");
+            }
+
+            boolean oldAutoCommit = con.getAutoCommit();
+
+            try {
+
+                con.setAutoCommit(false);
+
+                // VERIFY ADMIN ROLE
+
+                boolean authorized = false;
+
+                String roleSQL =
+                    "SELECT role FROM users WHERE user_id = ?";
+
+                try (PreparedStatement ps =
+                    con.prepareStatement(roleSQL)) {
+
+                    ps.setLong(1, currentUserId);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (rs.next()) {
+                            authorized = "ADMIN".equalsIgnoreCase(
+                                rs.getString("role")
+                            );
+                        }
+                    }
+                }
+
+                if (!authorized) {
+                    throw new SQLException(
+                        "Access denied. Only ADMIN can delete tax summaries."
+                    );
+                }
+
+                long summaryId = Long.parseLong(selected[0]);
+
+                // LOCK SUMMARY ROW AND VERIFY IT BELONGS TO A CUSTOMER
+
+                String lockSQL =
+                    "SELECT ts.summary_id " +
+                    "FROM tax_summaries ts " +
+                    "JOIN clients c ON ts.client_id = c.client_id " +
+                    "JOIN users u ON c.user_id = u.user_id " +
+                    "WHERE ts.summary_id = ? AND u.role = 'CUSTOMER' " +
+                    "FOR UPDATE OF ts";
+
+                boolean found = false;
+
+                try (PreparedStatement ps =
+                    con.prepareStatement(lockSQL)) {
+
+                    ps.setLong(1, summaryId);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+                        found = rs.next();
+                    }
+                }
+
+                if (!found) {
+                    throw new SQLException(
+                        "Tax summary not found or customer account is unavailable."
+                    );
+                }
+
+                // DELETE RECEIPTS FIRST
+
+                String deleteReceiptsSQL =
+                    "DELETE FROM receipts " +
+                    "WHERE payment_id IN (" +
+                    "SELECT payment_id FROM payments WHERE summary_id = ?)";
+
+                try (PreparedStatement ps =
+                    con.prepareStatement(deleteReceiptsSQL)) {
+
+                    ps.setLong(1, summaryId);
+                    ps.executeUpdate();
+                }
+
+                // DELETE RELATED PAYMENTS
+
+                String deletePaymentsSQL =
+                    "DELETE FROM payments WHERE summary_id = ?";
+
+                try (PreparedStatement ps =
+                    con.prepareStatement(deletePaymentsSQL)) {
+
+                    ps.setLong(1, summaryId);
+                    ps.executeUpdate();
+                }
+
+                // DELETE TAX SUMMARY WITH ADMIN DATABASE CHECK
+
+                String deleteSummarySQL =
+                    "DELETE FROM tax_summaries " +
+                    "WHERE summary_id = ? " +
+                    "AND EXISTS (" +
+                    "SELECT 1 FROM users " +
+                    "WHERE user_id = ? AND role = 'ADMIN')";
+
+                int deleted;
+
+                try (PreparedStatement ps =
+                    con.prepareStatement(deleteSummarySQL)) {
+
+                    ps.setLong(1, summaryId);
+                    ps.setLong(2, currentUserId);
+
+                    deleted = ps.executeUpdate();
+                }
+
+                if (deleted != 1) {
+                    throw new SQLException(
+                        "Tax summary could not be deleted."
+                    );
+                }
+
+                con.commit();
+
+                showMessage(
+                    "Success",
+                    "Tax summary and its related payments and receipts " +
+                    "were permanently deleted."
+                );
+
+                loadSummaries.run();
+
+            } catch (Exception e) {
+
+                con.rollback();
+                throw e;
+
+            } finally {
+                con.setAutoCommit(oldAutoCommit);
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            showMessage(
+                "Deletion Error",
+                "Could not delete tax summary: " + e.getMessage()
+            );
+        }
+    });
+
     // NEW TAX SUMMARY
 
-    Button newButton = new Button("NEW TAX SUMMARY");
     newButton.setOnAction(event ->
         showOwnerTaxSummaryForm(root)
     );
+
+    // SEARCH ROW
 
     HBox searchRow = new HBox(
         10,
@@ -5410,12 +6255,19 @@ private void showOwnerTaxSummary(BorderPane root) {
         refreshButton
     );
 
+    searchRow.setAlignment(Pos.CENTER_LEFT);
+
+    // ACTION ROW
+
     HBox actionRow = new HBox(
         12,
         newButton,
         approveButton,
-        rejectButton
+        rejectButton,
+        deleteButton
     );
+
+    actionRow.setAlignment(Pos.CENTER_LEFT);
 
     VBox page = new VBox(
         18,
@@ -5788,6 +6640,7 @@ private void showClientTaxSummary(BorderPane root) {
 }
 
 
+
 private void showOwnerFinancialInformation(BorderPane root) {
 
     Label heading = new Label("CUSTOMER FINANCIAL INFORMATION");
@@ -5807,6 +6660,46 @@ private void showOwnerFinancialInformation(BorderPane root) {
 
     Button searchButton = new Button("SEARCH");
     Button refreshButton = new Button("REFRESH");
+    Button deleteButton = new Button("DELETE FINANCIAL INFO");
+
+    deleteButton.setStyle(
+        "-fx-background-color: #B91C1C;" +
+        "-fx-text-fill: white;" +
+        "-fx-font-weight: bold;"
+    );
+
+    // CHECK ADMIN PERMISSION
+    boolean isAdmin = false;
+
+    try (Connection conn = DBConnection.getConnection()) {
+
+        if (conn != null) {
+
+            String roleSQL =
+                "SELECT role FROM users WHERE user_id = ?";
+
+            try (PreparedStatement ps = conn.prepareStatement(roleSQL)) {
+
+                ps.setLong(1, currentUserId);
+
+                try (ResultSet rs = ps.executeQuery()) {
+
+                    if (rs.next()) {
+                        isAdmin = "ADMIN".equalsIgnoreCase(
+                            rs.getString("role")
+                        );
+                    }
+                }
+            }
+        }
+
+    } catch (SQLException e) {
+        e.printStackTrace();
+        showMessage("Permission Error", e.getMessage());
+    }
+
+    deleteButton.setVisible(isAdmin);
+    deleteButton.setManaged(isAdmin);
 
     TableView<String[]> table = new TableView<>();
 
@@ -5819,6 +6712,7 @@ private void showOwnerFinancialInformation(BorderPane root) {
     };
 
     for (int i = 0; i < titles.length; i++) {
+
         final int index = i;
 
         TableColumn<String[], String> column =
@@ -5905,6 +6799,164 @@ private void showOwnerFinancialInformation(BorderPane root) {
         }
     };
 
+    // DELETE FINANCIAL INFORMATION
+    deleteButton.setOnAction(event -> {
+
+       boolean authorized = false;
+
+try (Connection checkConn = DBConnection.getConnection();
+     PreparedStatement checkPS = checkConn.prepareStatement(
+         "SELECT role FROM users WHERE user_id = ?")) {
+
+    checkPS.setLong(1, currentUserId);
+
+    try (ResultSet checkRS = checkPS.executeQuery()) {
+        if (checkRS.next()) {
+            authorized = "ADMIN".equalsIgnoreCase(
+                checkRS.getString("role")
+            );
+        }
+    }
+
+} catch (SQLException ex) {
+    showMessage("Permission Error", ex.getMessage());
+    return;
+}
+
+if (!authorized) {
+    showMessage(
+        "Access Denied",
+        "Only ADMIN can permanently delete financial information."
+    );
+    return;
+}
+
+        String[] selected =
+            table.getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+            showMessage(
+                "No Selection",
+                "Please select financial information to delete."
+            );
+            return;
+        }
+
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+
+        confirmation.setTitle("Confirm Permanent Deletion");
+        confirmation.setHeaderText("Delete Financial Information?");
+        confirmation.setContentText(
+            "Customer: " + selected[1] +
+            "\nTax Year: " + selected[4] +
+            "\n\nThis financial information will be permanently deleted."
+        );
+
+        if (confirmation.showAndWait().orElse(ButtonType.CANCEL)
+                != ButtonType.OK) {
+            return;
+        }
+
+        String deleteSQL =
+            "DELETE FROM financial_information " +
+            "WHERE financial_id = ? " +
+            "AND EXISTS (" +
+            "SELECT 1 FROM users " +
+            "WHERE user_id = ? AND role = 'ADMIN')";
+
+        try (Connection conn = DBConnection.getConnection()) {
+
+            if (conn == null) {
+                throw new SQLException("Database connection failed.");
+            }
+
+            boolean oldAutoCommit = conn.getAutoCommit();
+
+            try {
+
+                conn.setAutoCommit(false);
+
+                // Verify ADMIN permission again inside the transaction
+                String roleSQL =
+                    "SELECT role FROM users WHERE user_id = ?";
+
+             
+
+                try (PreparedStatement rolePS =
+                        conn.prepareStatement(roleSQL)) {
+
+                    rolePS.setLong(1, currentUserId);
+
+                    try (ResultSet rs = rolePS.executeQuery()) {
+
+                        if (rs.next()) {
+                            authorized = "ADMIN".equalsIgnoreCase(
+                                rs.getString("role")
+                            );
+                        }
+                    }
+                }
+
+                if (!authorized) {
+                    conn.rollback();
+
+                    showMessage(
+                        "Access Denied",
+                        "Only ADMIN can delete financial information."
+                    );
+                    return;
+                }
+
+                try (PreparedStatement deletePS =
+                        conn.prepareStatement(deleteSQL)) {
+
+                    deletePS.setLong(1, Long.parseLong(selected[0]));
+                    deletePS.setLong(2, currentUserId);
+
+                    int deleted = deletePS.executeUpdate();
+
+                    if (deleted == 1) {
+
+                        conn.commit();
+
+                        showMessage(
+                            "Success",
+                            "Financial information deleted successfully."
+                        );
+
+                        loadFinancialInformation.run();
+
+                    } else {
+
+                        conn.rollback();
+
+                        showMessage(
+                            "Deletion Failed",
+                            "The record was not found or you do not have permission."
+                        );
+                    }
+                }
+
+            } catch (Exception ex) {
+
+                conn.rollback();
+                throw ex;
+
+            } finally {
+                conn.setAutoCommit(oldAutoCommit);
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            showMessage(
+                "Deletion Error",
+                "Could not delete financial information: " + e.getMessage()
+            );
+        }
+    });
+
     searchButton.setOnAction(event ->
         loadFinancialInformation.run()
     );
@@ -5919,7 +6971,7 @@ private void showOwnerFinancialInformation(BorderPane root) {
     });
 
     HBox searchBar = new HBox(
-        10, searchField, searchButton, refreshButton
+        10, searchField, searchButton, refreshButton, deleteButton
     );
 
     searchBar.setAlignment(Pos.CENTER_LEFT);
@@ -5937,7 +6989,6 @@ private void showOwnerFinancialInformation(BorderPane root) {
 
     loadFinancialInformation.run();
 }
-
 
 private void showOwnerInterviews(BorderPane root) {
 
@@ -6325,6 +7376,7 @@ private void showOwnerInterviews(BorderPane root) {
 }
 
 
+
 private void showOwnerPayments(BorderPane root) {
 
     Label heading = new Label("CUSTOMER PAYMENTS");
@@ -6351,6 +7403,7 @@ private void showOwnerPayments(BorderPane root) {
     Button viewButton = new Button("VIEW DETAILS");
     Button approveButton = new Button("APPROVE PAYMENT");
     Button rejectButton = new Button("REJECT PAYMENT");
+    Button deleteButton = new Button("DELETE PAYMENT");
     Button refreshButton = new Button("REFRESH");
 
     approveButton.setStyle(
@@ -6371,6 +7424,12 @@ private void showOwnerPayments(BorderPane root) {
         "-fx-font-weight: bold;"
     );
 
+    deleteButton.setStyle(
+        "-fx-background-color: #B91C1C;" +
+        "-fx-text-fill: white;" +
+        "-fx-font-weight: bold;"
+    );
+
     TableView<String[]> table = new TableView<>();
 
     String[] titles = {
@@ -6380,6 +7439,7 @@ private void showOwnerPayments(BorderPane root) {
     };
 
     for (int i = 0; i < titles.length; i++) {
+
         final int index = i;
 
         TableColumn<String[], String> column =
@@ -6659,6 +7719,149 @@ private void showOwnerPayments(BorderPane root) {
         }
     });
 
+    // DELETE PAYMENT - ADMIN ONLY
+
+    deleteButton.setOnAction(event -> {
+
+        String[] selected =
+            table.getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+            showMessage("Selection Required",
+                "Please select a payment first.");
+            return;
+        }
+
+        javafx.scene.control.Alert confirm =
+            new javafx.scene.control.Alert(
+                javafx.scene.control.Alert.AlertType.CONFIRMATION
+            );
+
+        confirm.setTitle("Delete Payment");
+        confirm.setHeaderText("Permanently Delete Payment");
+        confirm.setContentText(
+            "Delete payment ID " + selected[0] +
+            " and its related receipt records?"
+        );
+
+        if (confirm.showAndWait().orElse(
+                javafx.scene.control.ButtonType.CANCEL)
+                != javafx.scene.control.ButtonType.OK) {
+            return;
+        }
+
+        try (Connection conn = DBConnection.getConnection()) {
+
+            if (conn == null) {
+                throw new SQLException("Database connection failed.");
+            }
+
+            boolean oldAutoCommit = conn.getAutoCommit();
+
+            try {
+
+                conn.setAutoCommit(false);
+
+                // CHECK ADMIN PERMISSION
+
+                boolean isAdmin = false;
+
+                String roleSQL =
+                    "SELECT role FROM users WHERE user_id = ?";
+
+                try (PreparedStatement rolePS =
+                        conn.prepareStatement(roleSQL)) {
+
+                    rolePS.setLong(1, currentUserId);
+
+                    try (ResultSet rs = rolePS.executeQuery()) {
+
+                        if (rs.next()) {
+                            isAdmin = "ADMIN".equalsIgnoreCase(
+                                rs.getString("role")
+                            );
+                        }
+                    }
+                }
+
+                if (!isAdmin) {
+                    conn.rollback();
+
+                    showMessage("Access Denied",
+                        "Only ADMIN can delete payments.");
+
+                    return;
+                }
+
+                long paymentId =
+                    Long.parseLong(selected[0]);
+
+                // DELETE RELATED RECEIPTS FIRST
+
+                String receiptSQL =
+                    "DELETE FROM receipts WHERE payment_id = ?";
+
+                try (PreparedStatement receiptPS =
+                        conn.prepareStatement(receiptSQL)) {
+
+                    receiptPS.setLong(1, paymentId);
+                    receiptPS.executeUpdate();
+                }
+
+                // DELETE PAYMENT
+
+                String paymentSQL =
+                    "DELETE FROM payments " +
+                    "WHERE payment_id = ? " +
+                    "AND EXISTS (" +
+                    "SELECT 1 FROM users " +
+                    "WHERE user_id = ? AND role = 'ADMIN')";
+
+                int deleted;
+
+                try (PreparedStatement paymentPS =
+                        conn.prepareStatement(paymentSQL)) {
+
+                    paymentPS.setLong(1, paymentId);
+                    paymentPS.setLong(2, currentUserId);
+
+                    deleted = paymentPS.executeUpdate();
+                }
+
+                if (deleted > 0) {
+
+                    conn.commit();
+
+                    showMessage("Success",
+                        "Payment and related receipt records deleted successfully.");
+
+                    loadPayments.run();
+
+                } else {
+
+                    conn.rollback();
+
+                    showMessage("Not Deleted",
+                        "Payment was not found or deletion was denied.");
+                }
+
+            } catch (Exception ex) {
+
+                conn.rollback();
+                throw ex;
+
+            } finally {
+                conn.setAutoCommit(oldAutoCommit);
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            showMessage("Deletion Error", e.getMessage());
+        }
+    });
+
     searchButton.setOnAction(event -> loadPayments.run());
     searchField.setOnAction(event -> loadPayments.run());
 
@@ -6674,7 +7877,7 @@ private void showOwnerPayments(BorderPane root) {
     searchBar.setAlignment(Pos.CENTER_LEFT);
 
     HBox actionBar = new HBox(
-        10, viewButton, approveButton, rejectButton
+        10, viewButton, approveButton, rejectButton, deleteButton
     );
 
     actionBar.setAlignment(Pos.CENTER_LEFT);
@@ -6696,6 +7899,7 @@ private void showOwnerPayments(BorderPane root) {
 // ============================================================
 // ADMIN RECEIPTS
 // ============================================================
+
 
 private void showOwnerReceipts(BorderPane root) {
 
@@ -6723,7 +7927,9 @@ private void showOwnerReceipts(BorderPane root) {
     Button searchButton = new Button("SEARCH");
     Button generateButton = new Button("GENERATE RECEIPT");
     Button viewButton = new Button("VIEW RECEIPT");
+    Button deleteButton = new Button("DELETE RECEIPT");
     Button refreshButton = new Button("REFRESH");
+    Button downloadButton = new Button("DOWNLOAD PDF");
 
     generateButton.setStyle(
         "-fx-background-color: #101F3D;" +
@@ -6737,24 +7943,29 @@ private void showOwnerReceipts(BorderPane root) {
         "-fx-font-weight: bold;"
     );
 
+    deleteButton.setStyle(
+        "-fx-background-color: #B91C1C;" +
+        "-fx-text-fill: white;" +
+        "-fx-font-weight: bold;"
+    );
+
     TableView<String[]> table = new TableView<>();
-    Button downloadButton = new Button("DOWNLOAD PDF");
 
-downloadButton.setOnAction(event -> {
+    downloadButton.setOnAction(event -> {
 
-    String[] selected =
-        table.getSelectionModel().getSelectedItem();
+        String[] selected =
+            table.getSelectionModel().getSelectedItem();
 
-    if (selected == null) {
-        showMessage(
-            "Selection Required",
-            "Please select a receipt first."
-        );
-        return;
-    }
+        if (selected == null) {
+            showMessage(
+                "Selection Required",
+                "Please select a receipt first."
+            );
+            return;
+        }
 
-    downloadReceiptPdf(selected, true);
-});
+        downloadReceiptPdf(selected, true);
+    });
 
     String[] titles = {
         "Receipt ID",
@@ -7094,6 +8305,119 @@ downloadButton.setOnAction(event -> {
         alert.showAndWait();
     });
 
+    // DELETE RECEIPT - ADMIN ONLY
+
+    deleteButton.setOnAction(event -> {
+
+        String[] selected =
+            table.getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+            showMessage(
+                "Selection Required",
+                "Please select a receipt first."
+            );
+            return;
+        }
+
+        javafx.scene.control.Alert confirm =
+            new javafx.scene.control.Alert(
+                javafx.scene.control.Alert.AlertType.CONFIRMATION
+            );
+
+        confirm.setTitle("Delete Receipt");
+        confirm.setHeaderText("Permanently Delete Receipt");
+        confirm.setContentText(
+            "Delete receipt " + selected[1] + "?"
+        );
+
+        if (confirm.showAndWait().orElse(
+                javafx.scene.control.ButtonType.CANCEL)
+                != javafx.scene.control.ButtonType.OK) {
+            return;
+        }
+
+        try (java.sql.Connection conn =
+                DBConnection.getConnection()) {
+
+            if (conn == null) {
+                throw new java.sql.SQLException(
+                    "Database connection failed."
+                );
+            }
+
+            // CHECK ADMIN PERMISSION
+
+            boolean isAdmin = false;
+
+            String roleSQL =
+                "SELECT role FROM users WHERE user_id = ?";
+
+            try (java.sql.PreparedStatement rolePS =
+                    conn.prepareStatement(roleSQL)) {
+
+                rolePS.setLong(1, currentUserId);
+
+                try (java.sql.ResultSet rs = rolePS.executeQuery()) {
+
+                    if (rs.next()) {
+                        isAdmin = "ADMIN".equalsIgnoreCase(
+                            rs.getString("role")
+                        );
+                    }
+                }
+            }
+
+            if (!isAdmin) {
+                showMessage(
+                    "Access Denied",
+                    "Only ADMIN can permanently delete receipts."
+                );
+                return;
+            }
+
+            String deleteSQL =
+                "DELETE FROM receipts " +
+                "WHERE receipt_id = ? " +
+                "AND EXISTS (" +
+                "SELECT 1 FROM users " +
+                "WHERE user_id = ? AND role = 'ADMIN')";
+
+            try (java.sql.PreparedStatement deletePS =
+                    conn.prepareStatement(deleteSQL)) {
+
+                deletePS.setLong(
+                    1,
+                    Long.parseLong(selected[0])
+                );
+
+                deletePS.setLong(2, currentUserId);
+
+                int deleted = deletePS.executeUpdate();
+
+                if (deleted > 0) {
+
+                    showMessage(
+                        "Success",
+                        "Receipt deleted permanently."
+                    );
+
+                    loadReceipts.run();
+
+                } else {
+                    showMessage(
+                        "Not Deleted",
+                        "Receipt was not found or deletion was denied."
+                    );
+                }
+            }
+
+        } catch (java.sql.SQLException e) {
+            e.printStackTrace();
+            showMessage("Deletion Error", e.getMessage());
+        }
+    });
+
     searchButton.setOnAction(event -> loadReceipts.run());
 
     searchField.setOnAction(event -> loadReceipts.run());
@@ -7109,10 +8433,10 @@ downloadButton.setOnAction(event -> {
     searchBar.setAlignment(Pos.CENTER_LEFT);
 
     HBox actionBar = new HBox(
-        10, generateButton, viewButton
+        10, generateButton, viewButton, deleteButton
     );
     actionBar.setAlignment(Pos.CENTER_LEFT);
-     
+
     VBox page = new VBox(
         18, heading, subtitle, searchBar, actionBar, table
     );
@@ -8515,6 +9839,1349 @@ private void downloadReceiptPdf(String[] data, boolean isAdmin) {
             "Could not create receipt PDF: " +
             ex.getMessage()
         );
+    }
+}
+
+
+private void showDeleteManagement(BorderPane root) {
+
+    // ================= ADMIN PERMISSION =================
+
+    try (Connection con = DBConnection.getConnection()) {
+
+        if (con == null) {
+            throw new SQLException("Database connection failed.");
+        }
+
+        String roleSql =
+            "SELECT role FROM users WHERE user_id = ?";
+
+        try (PreparedStatement pst = con.prepareStatement(roleSql)) {
+
+            pst.setLong(1, currentUserId);
+
+            try (ResultSet rs = pst.executeQuery()) {
+
+                if (!rs.next() ||
+                    !"ADMIN".equalsIgnoreCase(rs.getString("role"))) {
+
+                    new Alert(
+                        Alert.AlertType.ERROR,
+                        "Access denied. Only ADMIN can open Delete Management."
+                    ).showAndWait();
+
+                    return;
+                }
+            }
+        }
+
+    } catch (SQLException ex) {
+
+        new Alert(
+            Alert.AlertType.ERROR,
+            "Permission verification failed: " + ex.getMessage()
+        ).showAndWait();
+
+        return;
+    }
+
+    // ================= PAGE HEADING =================
+
+    Label heading = new Label("DELETE MANAGEMENT");
+
+    heading.setStyle(
+        "-fx-font-size: 27px;" +
+        "-fx-font-weight: bold;" +
+        "-fx-text-fill: #101F3D;"
+    );
+
+    Label subtitle = new Label(
+        "Manage permanent deletion and review deleted record history."
+    );
+
+    subtitle.setStyle(
+        "-fx-font-size: 14px;" +
+        "-fx-text-fill: #64748B;"
+    );
+
+    // ================= DELETE RECORDS TAB =================
+
+    ComboBox<String> categoryBox = new ComboBox<>();
+
+    categoryBox.getItems().addAll(
+        "CUSTOMERS",
+        "FINANCIAL INFORMATION",
+        "DOCUMENTS",
+        "TAX SUMMARIES",
+        "INTERVIEWS",
+        "PAYMENTS",
+        "RECEIPTS"
+    );
+
+    categoryBox.setValue("CUSTOMERS");
+    categoryBox.setPrefWidth(230);
+
+    TextField searchField = new TextField();
+    searchField.setPromptText("Search records...");
+    searchField.setPrefWidth(250);
+
+    TableView<String[]> recordTable = new TableView<>();
+
+    TableColumn<String[], String> idCol =
+        new TableColumn<>("Record ID");
+
+    idCol.setCellValueFactory(data ->
+        new javafx.beans.property.SimpleStringProperty(
+            data.getValue()[0]
+        )
+    );
+
+    TableColumn<String[], String> nameCol =
+        new TableColumn<>("Name");
+
+    nameCol.setCellValueFactory(data ->
+        new javafx.beans.property.SimpleStringProperty(
+            data.getValue()[1]
+        )
+    );
+
+    TableColumn<String[], String> detailsCol =
+        new TableColumn<>("Details");
+
+    detailsCol.setCellValueFactory(data ->
+        new javafx.beans.property.SimpleStringProperty(
+            data.getValue()[2]
+        )
+    );
+
+    recordTable.getColumns().addAll(
+        idCol,
+        nameCol,
+        detailsCol
+    );
+
+    recordTable.setColumnResizePolicy(
+        TableView.CONSTRAINED_RESIZE_POLICY
+    );
+
+    // ================= LOAD RECORDS =================
+
+    Runnable loadRecords = () -> {
+
+        recordTable.getItems().clear();
+
+        String category = categoryBox.getValue();
+
+        String innerSql = "";
+
+        switch (category) {
+
+            case "CUSTOMERS":
+
+                innerSql =
+                    "SELECT c.client_id AS id, " +
+                    "u.full_name AS name, " +
+                    "CONCAT('TIN: ', COALESCE(c.tin_number,''), " +
+                    "' | Email: ', COALESCE(u.email,'')) AS details " +
+                    "FROM clients c " +
+                    "JOIN users u ON c.user_id = u.user_id " +
+                    "WHERE u.role = 'CUSTOMER'";
+
+                break;
+
+            case "FINANCIAL INFORMATION":
+
+                innerSql =
+                    "SELECT fi.financial_id AS id, " +
+                    "u.full_name AS name, " +
+                    "CONCAT('Year: ', fi.tax_year, " +
+                    "' | Income: ', fi.annual_income, " +
+                    "' | TIN: ', COALESCE(fi.tin_number,'')) AS details " +
+                    "FROM financial_information fi " +
+                    "JOIN clients c ON fi.client_id = c.client_id " +
+                    "JOIN users u ON c.user_id = u.user_id";
+
+                break;
+
+            case "DOCUMENTS":
+
+                innerSql =
+                    "SELECT d.document_id AS id, " +
+                    "u.full_name AS name, " +
+                    "CONCAT('Document: ', d.document_name, " +
+                    "' | Status: ', d.upload_status) AS details " +
+                    "FROM documents d " +
+                    "JOIN clients c ON d.client_id = c.client_id " +
+                    "JOIN users u ON c.user_id = u.user_id";
+
+                break;
+
+            case "TAX SUMMARIES":
+
+                innerSql =
+                    "SELECT ts.summary_id AS id, " +
+                    "u.full_name AS name, " +
+                    "CONCAT('Year: ', ts.tax_year, " +
+                    "' | Tax: ', ts.tax_amount, " +
+                    "' | Status: ', ts.tax_status) AS details " +
+                    "FROM tax_summaries ts " +
+                    "JOIN clients c ON ts.client_id = c.client_id " +
+                    "JOIN users u ON c.user_id = u.user_id";
+
+                break;
+
+            case "INTERVIEWS":
+
+                innerSql =
+                    "SELECT i.interview_id AS id, " +
+                    "u.full_name AS name, " +
+                    "CONCAT('Date: ', i.interview_date, " +
+                    "' | Status: ', i.interview_status) AS details " +
+                    "FROM interviews i " +
+                    "JOIN clients c ON i.client_id = c.client_id " +
+                    "JOIN users u ON c.user_id = u.user_id";
+
+                break;
+
+            case "PAYMENTS":
+
+                innerSql =
+                    "SELECT p.payment_id AS id, " +
+                    "u.full_name AS name, " +
+                    "CONCAT('Amount: ', p.amount, " +
+                    "' | Status: ', p.payment_status) AS details " +
+                    "FROM payments p " +
+                    "JOIN clients c ON p.client_id = c.client_id " +
+                    "JOIN users u ON c.user_id = u.user_id";
+
+                break;
+
+            case "RECEIPTS":
+
+                innerSql =
+                    "SELECT r.receipt_id AS id, " +
+                    "u.full_name AS name, " +
+                    "CONCAT('Receipt: ', r.receipt_number, " +
+                    "' | Payment ID: ', r.payment_id) AS details " +
+                    "FROM receipts r " +
+                    "JOIN payments p ON r.payment_id = p.payment_id " +
+                    "JOIN clients c ON p.client_id = c.client_id " +
+                    "JOIN users u ON c.user_id = u.user_id";
+
+                break;
+        }
+
+        String sql =
+            "SELECT * FROM (" + innerSql + ") records " +
+            "WHERE LOWER(COALESCE(name,'') || ' ' || " +
+            "COALESCE(details,'')) LIKE LOWER(?) " +
+            "ORDER BY id DESC";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement pst = con.prepareStatement(sql)) {
+
+            pst.setString(
+                1,
+                "%" + searchField.getText().trim() + "%"
+            );
+
+            try (ResultSet rs = pst.executeQuery()) {
+
+                while (rs.next()) {
+
+                    recordTable.getItems().add(new String[]{
+                        String.valueOf(rs.getLong("id")),
+                        rs.getString("name"),
+                        rs.getString("details")
+                    });
+                }
+            }
+
+        } catch (SQLException ex) {
+
+            ex.printStackTrace();
+
+            new Alert(
+                Alert.AlertType.ERROR,
+                "Error loading records: " + ex.getMessage()
+            ).showAndWait();
+        }
+    };
+
+    Button searchButton = new Button("SEARCH");
+    searchButton.setOnAction(e -> loadRecords.run());
+
+    Button refreshButton = new Button("REFRESH");
+
+    refreshButton.setOnAction(e -> {
+        searchField.clear();
+        loadRecords.run();
+    });
+
+    categoryBox.setOnAction(e -> loadRecords.run());
+
+    // ================= HISTORY LOADER REFERENCE =================
+
+    // This allows the delete button to refresh history safely.
+    Runnable[] loadHistoryRef = new Runnable[1];
+
+    // ================= DELETE SELECTED RECORD =================
+
+    Button deleteButton = new Button("PERMANENTLY DELETE");
+
+    deleteButton.setStyle(
+        "-fx-background-color: #DC2626;" +
+        "-fx-text-fill: white;" +
+        "-fx-font-weight: bold;"
+    );
+
+    deleteButton.setOnAction(e -> {
+
+        String[] selected =
+            recordTable.getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+
+            new Alert(
+                Alert.AlertType.WARNING,
+                "Please select a record first."
+            ).showAndWait();
+
+            return;
+        }
+
+        String category = categoryBox.getValue();
+        long recordId = Long.parseLong(selected[0]);
+
+        Alert confirm = new Alert(
+            Alert.AlertType.CONFIRMATION
+        );
+
+        confirm.setTitle("Permanent Deletion");
+        confirm.setHeaderText(
+            "Are you sure you want to delete this record?"
+        );
+
+        confirm.setContentText(
+            "Category: " + category +
+            "\nRecord ID: " + recordId +
+            "\nName: " + selected[1] +
+            "\n\nThis action cannot be undone."
+        );
+
+        confirm.showAndWait().ifPresent(response -> {
+
+            if (response != ButtonType.OK) {
+                return;
+            }
+
+            java.util.List<String> documentPaths =
+                new java.util.ArrayList<>();
+
+            try (Connection con = DBConnection.getConnection()) {
+
+                if (con == null) {
+                    throw new SQLException("Database connection failed.");
+                }
+
+                con.setAutoCommit(false);
+
+                try {
+
+                    // VERIFY ADMIN AGAIN
+
+                    String adminSql =
+                        "SELECT role FROM users " +
+                        "WHERE user_id = ? FOR UPDATE";
+
+                    try (PreparedStatement pst =
+                             con.prepareStatement(adminSql)) {
+
+                        pst.setLong(1, currentUserId);
+
+                        try (ResultSet rs = pst.executeQuery()) {
+
+                            if (!rs.next() ||
+                                !"ADMIN".equalsIgnoreCase(rs.getString("role"))) {
+
+                                throw new SQLException(
+                                    "Only ADMIN can delete records."
+                                );
+                            }
+                        }
+                    }
+
+                    // SAVE DOCUMENT PATHS BEFORE DELETION
+
+                    if (category.equals("DOCUMENTS") ||
+                        category.equals("CUSTOMERS")) {
+
+                        String fileSql;
+
+                        if (category.equals("DOCUMENTS")) {
+
+                            fileSql =
+                                "SELECT file_path FROM documents " +
+                                "WHERE document_id = ?";
+
+                        } else {
+
+                            fileSql =
+                                "SELECT file_path FROM documents " +
+                                "WHERE client_id = ?";
+                        }
+
+                        try (PreparedStatement pst =
+                                 con.prepareStatement(fileSql)) {
+
+                            pst.setLong(1, recordId);
+
+                            try (ResultSet rs = pst.executeQuery()) {
+
+                                while (rs.next()) {
+
+                                    String path = rs.getString("file_path");
+
+                                    if (path != null &&
+                                        !path.trim().isEmpty()) {
+
+                                        documentPaths.add(path);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // SAVE DELETION HISTORY
+
+                    String historySql =
+                        "INSERT INTO deletion_history " +
+                        "(record_category, original_record_id, " +
+                        "record_name, deletion_details, deleted_by) " +
+                        "VALUES (?, ?, ?, ?, ?)";
+
+                    try (PreparedStatement pst =
+                             con.prepareStatement(historySql)) {
+
+                        pst.setString(1, category);
+                        pst.setLong(2, recordId);
+                        pst.setString(3, selected[1]);
+                        pst.setString(4, selected[2]);
+                        pst.setLong(5, currentUserId);
+
+                        pst.executeUpdate();
+                    }
+
+                    int deletedCount = 0;
+
+                    // ================= DELETE BY CATEGORY =================
+
+                    switch (category) {
+
+                        case "CUSTOMERS": {
+
+                            long userId;
+
+                            String findUser =
+                                "SELECT c.user_id FROM clients c " +
+                                "JOIN users u ON c.user_id = u.user_id " +
+                                "WHERE c.client_id = ? " +
+                                "AND u.role = 'CUSTOMER' " +
+                                "FOR UPDATE OF c, u";
+
+                            try (PreparedStatement pst =
+                                     con.prepareStatement(findUser)) {
+
+                                pst.setLong(1, recordId);
+
+                                try (ResultSet rs = pst.executeQuery()) {
+
+                                    if (!rs.next()) {
+                                        throw new SQLException(
+                                            "Customer not found."
+                                        );
+                                    }
+
+                                    userId = rs.getLong("user_id");
+                                }
+                            }
+
+                            String[] customerDeletes = {
+
+                                "DELETE FROM receipts WHERE payment_id IN " +
+                                "(SELECT payment_id FROM payments WHERE client_id = ?)",
+
+                                "DELETE FROM payments WHERE client_id = ?",
+
+                                "DELETE FROM documents WHERE client_id = ?",
+
+                                "DELETE FROM financial_information WHERE client_id = ?",
+
+                                "DELETE FROM interviews WHERE client_id = ?",
+
+                                "DELETE FROM tax_summaries WHERE client_id = ?",
+
+                                "DELETE FROM taxpayer_classifications WHERE client_id = ?",
+
+                                "DELETE FROM clients WHERE client_id = ?"
+                            };
+
+                            for (String deleteSql : customerDeletes) {
+
+                                try (PreparedStatement pst =
+                                         con.prepareStatement(deleteSql)) {
+
+                                    pst.setLong(1, recordId);
+                                    pst.executeUpdate();
+                                }
+                            }
+
+                            String deleteUser =
+                                "DELETE FROM users WHERE user_id = ? " +
+                                "AND role = 'CUSTOMER'";
+
+                            try (PreparedStatement pst =
+                                     con.prepareStatement(deleteUser)) {
+
+                                pst.setLong(1, userId);
+
+                                if (pst.executeUpdate() != 1) {
+                                    throw new SQLException(
+                                        "Could not delete customer account."
+                                    );
+                                }
+                            }
+
+                            deletedCount = 1;
+                            break;
+                        }
+
+                        case "FINANCIAL INFORMATION":
+
+                            try (PreparedStatement pst =
+                                     con.prepareStatement(
+                                         "DELETE FROM financial_information " +
+                                         "WHERE financial_id = ?")) {
+
+                                pst.setLong(1, recordId);
+                                deletedCount = pst.executeUpdate();
+                            }
+
+                            break;
+
+                        case "DOCUMENTS":
+
+                            try (PreparedStatement pst =
+                                     con.prepareStatement(
+                                         "DELETE FROM documents " +
+                                         "WHERE document_id = ?")) {
+
+                                pst.setLong(1, recordId);
+                                deletedCount = pst.executeUpdate();
+                            }
+
+                            break;
+
+                        case "TAX SUMMARIES":
+
+                            try (PreparedStatement pst =
+                                     con.prepareStatement(
+                                         "DELETE FROM receipts WHERE payment_id IN " +
+                                         "(SELECT payment_id FROM payments " +
+                                         "WHERE summary_id = ?)")) {
+
+                                pst.setLong(1, recordId);
+                                pst.executeUpdate();
+                            }
+
+                            try (PreparedStatement pst =
+                                     con.prepareStatement(
+                                         "DELETE FROM payments WHERE summary_id = ?")) {
+
+                                pst.setLong(1, recordId);
+                                pst.executeUpdate();
+                            }
+
+                            try (PreparedStatement pst =
+                                     con.prepareStatement(
+                                         "DELETE FROM tax_summaries " +
+                                         "WHERE summary_id = ?")) {
+
+                                pst.setLong(1, recordId);
+                                deletedCount = pst.executeUpdate();
+                            }
+
+                            break;
+
+                        case "INTERVIEWS":
+
+                            try (PreparedStatement pst =
+                                     con.prepareStatement(
+                                         "DELETE FROM interviews " +
+                                         "WHERE interview_id = ?")) {
+
+                                pst.setLong(1, recordId);
+                                deletedCount = pst.executeUpdate();
+                            }
+
+                            break;
+
+                        case "PAYMENTS":
+
+                            try (PreparedStatement pst =
+                                     con.prepareStatement(
+                                         "DELETE FROM receipts WHERE payment_id = ?")) {
+
+                                pst.setLong(1, recordId);
+                                pst.executeUpdate();
+                            }
+
+                            try (PreparedStatement pst =
+                                     con.prepareStatement(
+                                         "DELETE FROM payments WHERE payment_id = ?")) {
+
+                                pst.setLong(1, recordId);
+                                deletedCount = pst.executeUpdate();
+                            }
+
+                            break;
+
+                        case "RECEIPTS":
+
+                            try (PreparedStatement pst =
+                                     con.prepareStatement(
+                                         "DELETE FROM receipts " +
+                                         "WHERE receipt_id = ?")) {
+
+                                pst.setLong(1, recordId);
+                                deletedCount = pst.executeUpdate();
+                            }
+
+                            break;
+                    }
+
+                    if (deletedCount != 1) {
+                        throw new SQLException(
+                            "Record was not deleted. It may no longer exist."
+                        );
+                    }
+
+                    con.commit();
+
+                } catch (Exception ex) {
+
+                    con.rollback();
+                    throw ex;
+
+                } finally {
+
+                    con.setAutoCommit(true);
+                }
+
+            } catch (Exception ex) {
+
+                ex.printStackTrace();
+
+                new Alert(
+                    Alert.AlertType.ERROR,
+                    "Deletion failed:\n" + ex.getMessage() +
+                    "\n\nThe database transaction was rolled back."
+                ).showAndWait();
+
+                return;
+            }
+
+            // DELETE PHYSICAL DOCUMENT FILES AFTER DATABASE COMMIT
+
+            int filesDeleted = 0;
+
+            for (String path : documentPaths) {
+
+                try (Connection fileCon = DBConnection.getConnection()) {
+
+                    String checkSql =
+                        "SELECT COUNT(*) FROM documents WHERE file_path = ?";
+
+                    boolean stillUsed = false;
+
+                    try (PreparedStatement pst =
+                             fileCon.prepareStatement(checkSql)) {
+
+                        pst.setString(1, path);
+
+                        try (ResultSet rs = pst.executeQuery()) {
+
+                            if (rs.next()) {
+                                stillUsed = rs.getLong(1) > 0;
+                            }
+                        }
+                    }
+
+                    if (!stillUsed) {
+
+                        java.nio.file.Path file =
+                            java.nio.file.Paths.get(path);
+
+                        if (java.nio.file.Files.deleteIfExists(file)) {
+                            filesDeleted++;
+                        }
+                    }
+
+                } catch (Exception fileEx) {
+
+                    System.err.println(
+                        "Could not delete file: " + path +
+                        " - " + fileEx.getMessage()
+                    );
+                }
+            }
+
+            loadRecords.run();
+
+            // REFRESH DELETION HISTORY
+
+            if (loadHistoryRef[0] != null) {
+                loadHistoryRef[0].run();
+            }
+
+            new Alert(
+                Alert.AlertType.INFORMATION,
+                "Record deleted successfully." +
+                "\nDeletion history saved." +
+                "\nDocument files deleted: " + filesDeleted
+            ).showAndWait();
+        });
+    });
+
+    HBox recordControls = new HBox(
+        10,
+        categoryBox,
+        searchField,
+        searchButton,
+        refreshButton
+    );
+
+    HBox deleteActions = new HBox(
+        10,
+        deleteButton
+    );
+
+    VBox deleteContent = new VBox(
+        15,
+        recordControls,
+        recordTable,
+        deleteActions
+    );
+
+    deleteContent.setPadding(new Insets(20));
+
+    // ================= DELETED RECORDS TAB =================
+
+    TableView<String[]> historyTable = new TableView<>();
+
+    TableColumn<String[], String> historyIdCol =
+        new TableColumn<>("Deletion ID");
+
+    historyIdCol.setCellValueFactory(data ->
+        new javafx.beans.property.SimpleStringProperty(
+            data.getValue()[0]
+        )
+    );
+
+    TableColumn<String[], String> historyCategoryCol =
+        new TableColumn<>("Category");
+
+    historyCategoryCol.setCellValueFactory(data ->
+        new javafx.beans.property.SimpleStringProperty(
+            data.getValue()[1]
+        )
+    );
+
+    TableColumn<String[], String> historyRecordIdCol =
+        new TableColumn<>("Original Record ID");
+
+    historyRecordIdCol.setCellValueFactory(data ->
+        new javafx.beans.property.SimpleStringProperty(
+            data.getValue()[2]
+        )
+    );
+
+    TableColumn<String[], String> historyNameCol =
+        new TableColumn<>("Record Name");
+
+    historyNameCol.setCellValueFactory(data ->
+        new javafx.beans.property.SimpleStringProperty(
+            data.getValue()[3]
+        )
+    );
+
+    TableColumn<String[], String> historyDetailsCol =
+        new TableColumn<>("Details");
+
+    historyDetailsCol.setCellValueFactory(data ->
+        new javafx.beans.property.SimpleStringProperty(
+            data.getValue()[4]
+        )
+    );
+
+    TableColumn<String[], String> deletedByCol =
+        new TableColumn<>("Deleted By (ADMIN ID)");
+
+    deletedByCol.setCellValueFactory(data ->
+        new javafx.beans.property.SimpleStringProperty(
+            data.getValue()[5]
+        )
+    );
+
+    TableColumn<String[], String> deletedAtCol =
+        new TableColumn<>("Deleted At");
+
+    deletedAtCol.setCellValueFactory(data ->
+        new javafx.beans.property.SimpleStringProperty(
+            data.getValue()[6]
+        )
+    );
+
+    historyTable.getColumns().addAll(
+        historyIdCol,
+        historyCategoryCol,
+        historyRecordIdCol,
+        historyNameCol,
+        historyDetailsCol,
+        deletedByCol,
+        deletedAtCol
+    );
+
+    historyTable.setColumnResizePolicy(
+        TableView.CONSTRAINED_RESIZE_POLICY
+    );
+
+    TextField historySearch = new TextField();
+    historySearch.setPromptText("Search deletion history...");
+
+    // ================= LOAD DELETION HISTORY =================
+
+    loadHistoryRef[0] = () -> {
+
+        historyTable.getItems().clear();
+
+        String sql =
+            "SELECT deletion_id, record_category, " +
+            "original_record_id, record_name, deletion_details, " +
+            "deleted_by, deleted_at " +
+            "FROM deletion_history " +
+            "WHERE LOWER(COALESCE(record_name,'') || ' ' || " +
+            "COALESCE(record_category,'') || ' ' || " +
+            "COALESCE(deletion_details,'')) LIKE LOWER(?) " +
+            "ORDER BY deleted_at DESC";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement pst = con.prepareStatement(sql)) {
+
+            pst.setString(
+                1,
+                "%" + historySearch.getText().trim() + "%"
+            );
+
+            try (ResultSet rs = pst.executeQuery()) {
+
+                while (rs.next()) {
+
+                    historyTable.getItems().add(new String[]{
+                        String.valueOf(rs.getLong("deletion_id")),
+                        rs.getString("record_category"),
+                        String.valueOf(rs.getLong("original_record_id")),
+                        rs.getString("record_name"),
+                        rs.getString("deletion_details"),
+                        String.valueOf(rs.getLong("deleted_by")),
+                        String.valueOf(rs.getTimestamp("deleted_at"))
+                    });
+                }
+            }
+
+        } catch (SQLException ex) {
+
+            ex.printStackTrace();
+
+            new Alert(
+                Alert.AlertType.ERROR,
+                "Error loading deletion history: " + ex.getMessage()
+            ).showAndWait();
+        }
+    };
+
+    // ================= HISTORY BUTTONS =================
+
+    Button searchHistoryButton = new Button("SEARCH");
+
+    searchHistoryButton.setOnAction(
+        e -> loadHistoryRef[0].run()
+    );
+
+    Button refreshHistoryButton = new Button("REFRESH");
+
+    refreshHistoryButton.setOnAction(e -> {
+        historySearch.clear();
+        loadHistoryRef[0].run();
+    });
+
+    HBox historyControls = new HBox(
+        10,
+        historySearch,
+        searchHistoryButton,
+        refreshHistoryButton
+    );
+
+    VBox historyContent = new VBox(
+        15,
+        historyControls,
+        historyTable
+    );
+
+    historyContent.setPadding(new Insets(20));
+
+    // ================= TABS =================
+
+    Tab deleteTab = new Tab(
+        "DELETE RECORDS",
+        deleteContent
+    );
+
+    deleteTab.setClosable(false);
+
+    Tab historyTab = new Tab(
+        "DELETED RECORDS",
+        historyContent
+    );
+
+    historyTab.setClosable(false);
+
+    TabPane tabPane = new TabPane(
+        deleteTab,
+        historyTab
+    );
+
+    VBox mainContent = new VBox(
+        15,
+        heading,
+        subtitle,
+        tabPane
+    );
+
+    mainContent.setPadding(new Insets(25));
+
+    mainContent.setStyle(
+        "-fx-background-color: #F4F6F9;"
+    );
+
+    root.setCenter(mainContent);
+
+    // LOAD BOTH TABLES WHEN THE PAGE OPENS
+
+    loadRecords.run();
+    loadHistoryRef[0].run();
+}
+
+private void showBackupManagement(BorderPane root) {
+
+    Label heading = new Label("BACKUP MANAGEMENT");
+    heading.setStyle(
+        "-fx-font-size: 27px;" +
+        "-fx-font-weight: bold;" +
+        "-fx-text-fill: #101F3D;"
+    );
+
+    Label description = new Label(
+        "Create, view and restore your PostgreSQL database backups."
+    );
+
+    Label folderTitle = new Label("BACKUP LOCATION");
+    folderTitle.setStyle("-fx-font-weight: bold;");
+
+    File[] backupDirectory = {
+        new File(System.getProperty("user.home"),
+                 "Documents/TaxManagementBackups")
+    };
+
+    backupDirectory[0].mkdirs();
+
+    Label folderLabel = new Label(backupDirectory[0].getAbsolutePath());
+    folderLabel.setWrapText(true);
+
+    Button chooseFolderButton = new Button("CHOOSE FOLDER");
+
+    Button createBackupButton = new Button("CREATE BACKUP");
+    Button refreshButton = new Button("REFRESH HISTORY");
+    Button restoreButton = new Button("RESTORE BACKUP");
+
+    String buttonStyle =
+        "-fx-background-color: #101F3D;" +
+        "-fx-text-fill: white;" +
+        "-fx-font-weight: bold;" +
+        "-fx-padding: 10 18 10 18;";
+
+    chooseFolderButton.setStyle(buttonStyle);
+    createBackupButton.setStyle(buttonStyle);
+    refreshButton.setStyle(buttonStyle);
+    restoreButton.setStyle(buttonStyle);
+
+    Label usernameLabel = new Label("PostgreSQL Username:");
+
+    TextField usernameField = new TextField();
+    usernameField.setPromptText("Enter PostgreSQL username");
+
+    Label passwordLabel = new Label("PostgreSQL Password:");
+
+    PasswordField passwordField = new PasswordField();
+    passwordField.setPromptText("Enter PostgreSQL password");
+
+    Label historyTitle = new Label("BACKUP HISTORY");
+    historyTitle.setStyle(
+        "-fx-font-size: 18px;" +
+        "-fx-font-weight: bold;" +
+        "-fx-text-fill: #101F3D;"
+    );
+
+    ListView<String> historyList = new ListView<>();
+    historyList.setPrefHeight(220);
+
+    Label statusLabel = new Label("Ready.");
+    statusLabel.setStyle(
+        "-fx-text-fill: #101F3D;" +
+        "-fx-font-weight: bold;"
+    );
+
+    TextArea outputArea = new TextArea();
+    outputArea.setEditable(false);
+    outputArea.setPromptText("Backup and restore messages will appear here.");
+    outputArea.setPrefRowCount(5);
+
+    Runnable refreshHistory = () -> {
+
+        historyList.getItems().clear();
+
+        File[] files = backupDirectory[0].listFiles(
+            (dir, name) -> name.toLowerCase().endsWith(".backup")
+        );
+
+        if (files == null || files.length == 0) {
+            historyList.getItems().add("No backup files found.");
+            return;
+        }
+
+        java.util.Arrays.sort(
+            files,
+            (a, b) -> Long.compare(
+                b.lastModified(),
+                a.lastModified()
+            )
+        );
+
+        for (File file : files) {
+            historyList.getItems().add(
+                file.getName() + "  |  " +
+                new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm")
+                    .format(new java.util.Date(file.lastModified()))
+            );
+        }
+    };
+
+    chooseFolderButton.setOnAction(e -> {
+
+        DirectoryChooser chooser = new DirectoryChooser();
+        chooser.setTitle("Choose Backup Folder");
+        chooser.setInitialDirectory(
+            backupDirectory[0].exists()
+                ? backupDirectory[0]
+                : new File(System.getProperty("user.home"))
+        );
+
+        File selected = chooser.showDialog(root.getScene().getWindow());
+
+        if (selected != null) {
+            backupDirectory[0] = selected;
+            folderLabel.setText(selected.getAbsolutePath());
+            refreshHistory.run();
+            statusLabel.setText("Backup folder selected.");
+        }
+    });
+
+    createBackupButton.setOnAction(e -> {
+
+        String username = usernameField.getText().trim();
+        String password = passwordField.getText();
+
+        if (username.isEmpty() || password.isEmpty()) {
+            showMessage(
+                "Missing Information",
+                "Enter your PostgreSQL username and password."
+            );
+            return;
+        }
+
+        if (!backupDirectory[0].exists()) {
+            backupDirectory[0].mkdirs();
+        }
+
+        String timestamp = new java.text.SimpleDateFormat(
+            "yyyyMMdd_HHmmss"
+        ).format(new java.util.Date());
+
+        File backupFile = new File(
+            backupDirectory[0],
+            "TaxManagement_" + timestamp + ".backup"
+        );
+
+        java.util.List<String> command = new java.util.ArrayList<>();
+
+        command.add("C:\\Program Files\\PostgreSQL\\19\\bin\\pg_dump.exe");
+        command.add("-h");
+        command.add("localhost");
+        command.add("-p");
+        command.add("5432");
+        command.add("-U");
+        command.add(username);
+        command.add("-F");
+        command.add("c");
+        command.add("-b");
+        command.add("-v");
+        command.add("-f");
+        command.add(backupFile.getAbsolutePath());
+        command.add("tax_management");
+
+        statusLabel.setText("Creating database backup...");
+        outputArea.clear();
+
+        boolean success = runPostgresCommand(
+            command, password, outputArea
+        );
+
+        if (success && backupFile.exists()
+                && backupFile.length() > 0) {
+
+            statusLabel.setText("Backup created successfully!");
+
+            outputArea.appendText(
+                "\nBackup saved at:\n" +
+                backupFile.getAbsolutePath()
+            );
+
+            refreshHistory.run();
+
+        } else {
+
+            statusLabel.setText("Backup failed.");
+
+            if (backupFile.exists() && backupFile.length() == 0) {
+                backupFile.delete();
+            }
+
+            showMessage(
+                "Backup Failed",
+                "The database backup could not be completed. Check the output messages."
+            );
+        }
+    });
+
+    refreshButton.setOnAction(e -> {
+        refreshHistory.run();
+        statusLabel.setText("Backup history refreshed.");
+    });
+
+    restoreButton.setOnAction(e -> {
+
+        String username = usernameField.getText().trim();
+        String password = passwordField.getText();
+
+        if (username.isEmpty() || password.isEmpty()) {
+            showMessage(
+                "Missing Information",
+                "Enter your PostgreSQL username and password."
+            );
+            return;
+        }
+
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Select Database Backup");
+
+        chooser.getExtensionFilters().add(
+            new FileChooser.ExtensionFilter(
+                "PostgreSQL Backup Files",
+                "*.backup"
+            )
+        );
+
+        if (backupDirectory[0].exists()) {
+            chooser.setInitialDirectory(backupDirectory[0]);
+        }
+
+        File selectedBackup = chooser.showOpenDialog(
+            root.getScene().getWindow()
+        );
+
+        if (selectedBackup == null) {
+            return;
+        }
+
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+
+        confirmation.setTitle("Confirm Database Restore");
+        confirmation.setHeaderText("WARNING: Restore Database?");
+        confirmation.setContentText(
+            "Restoring this backup can replace existing database objects " +
+            "and data in tax_management.\n\n" +
+            "Make sure you have a recent backup before continuing.\n\n" +
+            "Selected file: " + selectedBackup.getName()
+        );
+
+        java.util.Optional<ButtonType> answer =
+            confirmation.showAndWait();
+
+        if (!answer.isPresent()
+                || answer.get() != ButtonType.OK) {
+            return;
+        }
+
+        java.util.List<String> command = new java.util.ArrayList<>();
+
+        command.add("C:\\Program Files\\PostgreSQL\\19\\bin\\pg_restore.exe");
+        command.add("--clean");
+        command.add("--if-exists");
+        command.add("--no-owner");
+        command.add("--exit-on-error");
+        command.add("-h");
+        command.add("localhost");
+        command.add("-p");
+        command.add("5432");
+        command.add("-U");
+        command.add(username);
+        command.add("-d");
+        command.add("tax_management");
+        command.add(selectedBackup.getAbsolutePath());
+
+        statusLabel.setText("Restoring database...");
+        outputArea.clear();
+
+        boolean success = runPostgresCommand(
+            command, password, outputArea
+        );
+
+        if (success) {
+            statusLabel.setText("Database restore completed.");
+            showMessage(
+                "Restore Completed",
+                "The restore command completed successfully. Restart the application and verify your records."
+            );
+        } else {
+            statusLabel.setText("Database restore failed.");
+            showMessage(
+                "Restore Failed",
+                "The database restore did not complete. Check the output messages."
+            );
+        }
+    });
+
+    VBox content = new VBox(15);
+
+    content.setPadding(new Insets(25));
+    content.setStyle("-fx-background-color: #F1F5F9;");
+
+    HBox folderRow = new HBox(
+        10,
+        chooseFolderButton
+    );
+
+    VBox folderBox = new VBox(
+        8,
+        folderTitle,
+        folderLabel,
+        folderRow
+    );
+
+    VBox credentialsBox = new VBox(
+        8,
+        usernameLabel,
+        usernameField,
+        passwordLabel,
+        passwordField
+    );
+
+    HBox actionButtons = new HBox(
+        10,
+        createBackupButton,
+        refreshButton,
+        restoreButton
+    );
+
+    content.getChildren().addAll(
+        heading,
+        description,
+        new Separator(),
+        folderBox,
+        new Separator(),
+        credentialsBox,
+        actionButtons,
+        new Separator(),
+        historyTitle,
+        historyList,
+        statusLabel,
+        outputArea
+    );
+
+    ScrollPane scrollPane = new ScrollPane(content);
+    scrollPane.setFitToWidth(true);
+
+    root.setCenter(scrollPane);
+
+    refreshHistory.run();
+}
+
+
+// ================= POSTGRESQL COMMAND =================
+
+private boolean runPostgresCommand(
+        java.util.List<String> command,
+        String password,
+        TextArea outputArea) {
+
+    try {
+
+        ProcessBuilder builder = new ProcessBuilder(command);
+
+        builder.redirectErrorStream(true);
+
+        // Password is supplied through the process environment.
+        builder.environment().put("PGPASSWORD", password);
+
+        Process process = builder.start();
+
+        try (
+            java.io.BufferedReader reader =
+                new java.io.BufferedReader(
+                    new java.io.InputStreamReader(
+                        process.getInputStream()
+                    )
+                )
+        ) {
+
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                outputArea.appendText(line + "\n");
+            }
+        }
+
+        int exitCode = process.waitFor();
+
+        return exitCode == 0;
+
+    } catch (Exception ex) {
+
+        outputArea.appendText(
+            "\nERROR: " + ex.getMessage()
+        );
+
+        return false;
     }
 }
 
